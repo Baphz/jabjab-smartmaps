@@ -896,7 +896,7 @@ export default function SmartMapInner({
                 onClick={() => handleLayerFilterClick("lab")}
                 className={`smartmaps-map-legend-chip pointer-events-auto ${layerFilter !== "agenda" ? "smartmaps-map-legend-chip-active smartmaps-map-legend-chip-lab" : "smartmaps-map-legend-chip-inactive"}`}
               >
-                <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-(--map-lab-red)" />
                 {mapContent.legend.labLocation}
               </button>
               <button

@@ -338,10 +338,6 @@
   border-radius: 0;
 }
 
-.home-map-viewport .leaflet-tile-pane {
-  filter: saturate(0.82);
-}
-
 html.theme-dark .home-map-viewport .leaflet-tile-pane {
   filter: brightness(1.4) saturate(0.82);
 }

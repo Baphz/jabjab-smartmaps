@@ -1019,13 +1019,14 @@ html.theme-dark .ant-table-placeholder > td {
 }
 
 .lab-pin {
+  --pin-color: var(--map-lab-red);
   position: relative;
   width: 42px;
   height: 42px;
   border-radius: 9999px;
-  background: var(--accent-idle);
+  background: var(--pin-color);
   padding: 3px;
-  box-shadow: 0 6px 13px color-mix(in srgb, var(--accent-idle) 23%, transparent);
+  box-shadow: 0 3px 10px rgb(15 23 42 / 24%);
   transform: scale(1);
   transition:
     transform 150ms ease,
@@ -1063,19 +1064,12 @@ html.theme-dark .ant-table-placeholder > td {
   transform: scale(1.06);
 }
 
-.lab-pin::before {
-  border-color: var(--accent-idle-soft);
-}
-
 .lab-pin-selected {
   transform: scale(1.12);
-  background: var(--accent);
-  box-shadow:
-    var(--panel-shadow);
 }
 
 .lab-pin-selected::before {
-  border-color: var(--accent-ring);
+  border-color: color-mix(in srgb, var(--pin-color) 65%, transparent);
   opacity: 1;
   transform: scale(0.94);
 }
@@ -1091,7 +1085,7 @@ html.theme-dark .ant-table-placeholder > td {
 }
 
 .lab-pin-active {
-  background: var(--accent-success);
+  --pin-color: var(--accent-success);
   box-shadow:
     var(--panel-shadow);
   animation: labPinGlow 1.9s ease-in-out infinite;
@@ -1108,7 +1102,7 @@ html.theme-dark .ant-table-placeholder > td {
 }
 
 .lab-pin-search {
-  background: var(--accent-search);
+  --pin-color: var(--accent-search);
   box-shadow:
     var(--panel-shadow);
   animation: labPinGlowSearch 1.9s ease-in-out infinite;
@@ -1135,7 +1129,7 @@ html.theme-dark .ant-table-placeholder > td {
 }
 
 .lab-pin-muted {
-  background: #8ba0b8;
+  --pin-color: #64748b;
   box-shadow: 0 12px 24px rgba(71, 85, 105, 0.14);
   opacity: 0.78;
   transform: scale(0.96);
@@ -1156,23 +1150,7 @@ html.theme-dark .ant-table-placeholder > td {
   height: 0;
   border-left: 8px solid transparent;
   border-right: 8px solid transparent;
-  border-top: 10px solid var(--accent-idle);
-}
-
-.lab-pin-selected::after {
-  border-top-color: var(--accent);
-}
-
-.lab-pin-active::after {
-  border-top-color: var(--accent-success);
-}
-
-.lab-pin-search::after {
-  border-top-color: var(--accent-search);
-}
-
-.lab-pin-muted::after {
-  border-top-color: #64748b;
+  border-top: 10px solid var(--pin-color);
 }
 
 .coordinate-picker-pin {
