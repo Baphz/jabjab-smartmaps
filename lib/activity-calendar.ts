@@ -50,19 +50,30 @@ export type ActivityDayItem = ActivitySourceItem & {
   isEnd: boolean;
 };
 
+export function hasActivityCoordinates(item: ActivitySourceItem) {
+  return (
+    typeof item.eventLatitude === "number" &&
+    Number.isFinite(item.eventLatitude) &&
+    typeof item.eventLongitude === "number" &&
+    Number.isFinite(item.eventLongitude)
+  );
+}
+
 export type MonthCell = {
   date: Date;
   dateKey: string;
   isCurrentMonth: boolean;
 };
 
-function getIndonesiaDateParts(date: Date) {
-  const parts = new Intl.DateTimeFormat("en-US", {
+const indonesiaDateFormatter = new Intl.DateTimeFormat("en-US", {
     timeZone: INDONESIA_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts(date);
+  });
+
+function getIndonesiaDateParts(date: Date) {
+  const parts = indonesiaDateFormatter.formatToParts(date);
 
   const values = Object.fromEntries(
     parts
@@ -82,7 +93,7 @@ export function parseDateKey(value: string) {
   const day = Number(match[3]);
   const date = new Date(Date.UTC(year, month - 1, day));
 
-  if (Number.isNaN(date.getTime())) return null;
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value.trim()) return null;
 
   return date;
 }
@@ -248,17 +259,17 @@ export function formatMonthTitle(monthKey: string) {
   }).format(monthDate);
 }
 
+const fullDateFormatter = new Intl.DateTimeFormat(INDONESIA_LOCALE, {
+  weekday: "long",
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
+  timeZone: INDONESIA_TIME_ZONE,
+});
+
 export function formatFullDate(dateKey: string) {
   const date = parseDateKey(dateKey);
-  if (!date) return dateKey;
-
-  return new Intl.DateTimeFormat(INDONESIA_LOCALE, {
-    weekday: "long",
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-    timeZone: INDONESIA_TIME_ZONE,
-  }).format(date);
+  return date ? fullDateFormatter.format(date) : dateKey;
 }
 
 export function formatCompactDate(dateKey: string) {

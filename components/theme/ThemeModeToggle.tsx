@@ -20,6 +20,7 @@ export default function ThemeModeToggle({
   return (
     <Tooltip title={mode === "dark" ? "Mode terang" : "Mode gelap"}>
       <Button
+        aria-label={mode === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
         size={size}
         shape={shape}
         className={["smartmaps-theme-toggle", className].filter(Boolean).join(" ")}

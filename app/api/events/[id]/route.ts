@@ -1,3 +1,4 @@
+import { invalidatePublicHome } from "@/lib/public-cache";
 import { NextResponse } from "next/server";
 import { getCurrentClerkSession } from "@/lib/clerk-auth";
 import {
@@ -100,6 +101,7 @@ export async function GET(_req: Request, context: RouteContext) {
       },
       relatedArticle: {
         select: {
+          isPublished: true,
           id: true,
           title: true,
           slug: true,
@@ -115,7 +117,20 @@ export async function GET(_req: Request, context: RouteContext) {
     );
   }
 
-  return NextResponse.json(event);
+  if (!event.isPublished) {
+    const session = await getCurrentClerkSession();
+    if (!session.isAdmin && !(session.isLabAdmin && session.labId && session.labId === event.labId)) {
+      return NextResponse.json({ error: "Agenda kegiatan tidak ditemukan." }, { status: 404 });
+    }
+  }
+
+  const { relatedArticle, ...publicEvent } = event;
+  return NextResponse.json({
+    ...publicEvent,
+    relatedArticle: relatedArticle?.isPublished
+      ? { id: relatedArticle.id, title: relatedArticle.title, slug: relatedArticle.slug }
+      : null,
+  });
 }
 
 export async function PUT(req: Request, context: RouteContext) {
@@ -333,6 +348,8 @@ export async function PUT(req: Request, context: RouteContext) {
       },
     });
 
+    invalidatePublicHome();
+
     return NextResponse.json(updated);
   } catch (error) {
     console.error("PUT /api/events/[id] error:", error);
@@ -394,6 +411,8 @@ export async function DELETE(_req: Request, context: RouteContext) {
     await prisma.labEvent.delete({
       where: { id },
     });
+
+    invalidatePublicHome();
 
     return NextResponse.json({
       ok: true,

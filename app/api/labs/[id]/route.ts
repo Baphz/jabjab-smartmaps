@@ -1,4 +1,5 @@
 // app/api/labs/[id]/route.ts
+import { invalidatePublicHome } from "@/lib/public-cache";
 import { NextResponse } from "next/server";
 import { requireAdminApiAccess, requireLabWriteApiAccess } from "@/lib/clerk-auth";
 import {
@@ -167,6 +168,8 @@ export async function PUT(req: Request, context: RouteContext) {
       include: { types: true },
     });
 
+    invalidatePublicHome();
+
     const previousFileIds = collectLabStorageObjectPaths([
       existing.labPhotoUrl,
       existing.head1PhotoUrl,
@@ -249,6 +252,8 @@ export async function DELETE(_req: Request, context: RouteContext) {
     await prisma.lab.delete({
       where: { id },
     });
+
+    invalidatePublicHome();
 
     await cleanupUnusedLabStorageFiles(
       collectLabStorageObjectPaths([

@@ -1,3 +1,4 @@
+import { invalidatePublicHome } from "@/lib/public-cache";
 import { HolidayType } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { requireAdminApiAccess } from "@/lib/clerk-auth";
@@ -100,6 +101,8 @@ export async function PUT(req: Request, context: RouteContext) {
       },
     });
 
+    invalidatePublicHome();
+
     return NextResponse.json(holiday);
   } catch (error) {
     console.error("PUT /api/holidays/[id] error:", error);
@@ -131,6 +134,8 @@ export async function DELETE(_req: Request, context: RouteContext) {
     await prisma.masterHoliday.delete({
       where: { id },
     });
+
+    invalidatePublicHome();
 
     return NextResponse.json({ ok: true, deletedId: id });
   } catch (error) {

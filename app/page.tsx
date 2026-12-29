@@ -1,35 +1,29 @@
-import { EnvironmentOutlined } from "@ant-design/icons";
+import { ArrowDownOutlined, ArrowRightOutlined, EnvironmentOutlined } from "@ant-design/icons";
 import { Button } from "antd";
 import Image from "next/image";
+import "./home.css";
 import RecentArticlesSection from "@/components/article/RecentArticlesSection";
 import HomeMapAgendaLayout from "@/components/home/HomeMapAgendaLayout";
 import ThemeModeToggle from "@/components/theme/ThemeModeToggle";
 import { formatDateKey, getCurrentIndonesiaYear } from "@/lib/activity-calendar";
-import { getActivitySources } from "@/lib/activity-server";
+import { getPublicHomeData } from "@/lib/public-home";
 import { getAppBranding } from "@/lib/app-branding";
 import { getCurrentClerkSession } from "@/lib/clerk-auth";
-import { prisma } from "@/lib/prisma";
 import { siteContent } from "@/lib/site-content";
 
-function CompactMetricChip({
+function HomeMetric({
   label,
   value,
-  tone = "blue",
+  featured = false,
 }: {
   label: string;
   value: number;
-  tone?: "blue" | "green" | "violet" | "amber";
+  featured?: boolean;
 }) {
-  const toneClass = `smartmaps-metric-chip smartmaps-metric-chip-${tone}`;
-
   return (
-    <div className={`inline-flex min-w-fit items-center gap-2 rounded-full border px-2.5 py-1.5 ${toneClass}`}>
-      <div className="smartmaps-metric-chip-label text-[10px] font-semibold uppercase tracking-[0.14em]">
-        {label}
-      </div>
-      <div className="smartmaps-metric-chip-value inline-flex min-w-7 items-center justify-center rounded-full px-2 py-0.5 text-[12px] font-semibold leading-none">
-        {value}
-      </div>
+    <div className={featured ? "home-metric home-metric-featured" : "home-metric"}>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }
@@ -42,40 +36,12 @@ function matchesProvinceName(value: string | null | undefined, keyword: string) 
 }
 
 export default async function HomePage() {
-  const [branding, labs, session, activity, recentArticles] = await Promise.all([
-    getAppBranding(),
-    prisma.lab.findMany({
-      include: { types: true },
-      orderBy: { name: "asc" },
-    }),
-    getCurrentClerkSession(),
-    getActivitySources({
-      onlyPublished: true,
-    }),
-    prisma.article.findMany({
-      where: {
-        isPublished: true,
-      },
-      include: {
-        lab: {
-          select: {
-            id: true,
-            name: true,
-            provinceName: true,
-            cityName: true,
-            cityType: true,
-            districtName: true,
-            villageName: true,
-            villageType: true,
-          },
-        },
-      },
-      orderBy: [{ publishedAt: "desc" }, { title: "asc" }],
-      take: 5,
-    }),
-  ]);
-
   const year = getCurrentIndonesiaYear();
+  const [branding, session, { labs, items, recentArticles }] = await Promise.all([
+    getAppBranding(),
+    getCurrentClerkSession(),
+    getPublicHomeData(year),
+  ]);
   const todayKey = formatDateKey(new Date());
   const bantenLabCount = labs.filter((lab) =>
     matchesProvinceName(lab.provinceName, "banten")
@@ -89,96 +55,70 @@ export default async function HomePage() {
   const publicHomeContent = siteContent.publicHome;
 
   return (
-    <main className="min-h-screen px-2 py-2.5 sm:px-4 lg:px-5">
-      <div className="mx-auto flex max-w-[1480px] flex-col gap-2 md:gap-2.5">
-        <section className="rounded-2xl border border-slate-200 bg-white px-3.5 py-3.5 shadow-[0_18px_40px_rgba(15,23,42,0.05)] sm:px-4 sm:py-4 lg:px-5">
-          <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2.5 sm:gap-3">
-                <div
-                  className="smartmaps-logo-frame"
-                  style={{
-                    position: "relative",
-                    height: 44,
-                    width: 44,
-                    overflow: "hidden",
-                    borderRadius: 13,
-                  }}
-                >
-                  <Image
-                    src={branding.logoUrl}
-                    alt={branding.logoAlt}
-                    fill
-                    sizes="48px"
-                    unoptimized
-                    className="object-contain"
-                  />
-                </div>
-
-                <div className="min-w-0">
-                  <div className="smartmaps-overline">
-                    {siteContent.publicHome.eyebrow}
-                  </div>
-                  <h1 className="smartmaps-title-page mt-0.5 sm:text-[clamp(2rem,1.6rem+1.1vw,2.95rem)] sm:leading-[1.02] sm:tracking-[-0.05em]">
-                    {branding.publicHomeTitle}
-                  </h1>
-                </div>
-              </div>
+    <main className="smartmaps-home min-h-screen">
+      <div className="home-shell">
+        <header className="home-nav">
+          <div className="home-brand">
+            <div className="home-logo">
+              <Image
+                src={branding.logoUrl}
+                alt={branding.logoAlt}
+                fill
+                sizes="40px"
+                unoptimized
+                className="object-contain"
+              />
             </div>
-
-            <div className="min-w-0 xl:w-auto">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-2xl border border-slate-200 bg-slate-50/95 p-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:p-2.5 xl:flex xl:flex-wrap xl:items-center xl:justify-end">
-                <span className="smartmaps-header-pill inline-flex min-h-10 w-full items-center gap-2 rounded-full border px-3 text-[11px] font-medium shadow-[0_1px_0_rgba(255,255,255,0.5)] sm:px-3.5 sm:w-auto">
-                    <EnvironmentOutlined className="text-slate-400" />
-                    <span className="truncate sm:whitespace-nowrap">{branding.regionLabel}</span>
-                </span>
-                <ThemeModeToggle
-                  size="middle"
-                  className="smartmaps-header-toggle-button"
-                />
-                <Button
-                  href={session.canAccessDashboard ? "/admin" : "/login"}
-                  type="primary"
-                  size="middle"
-                  className="smartmaps-header-action-button col-span-2 w-full rounded-full sm:col-auto sm:w-auto"
-                >
-                  {session.canAccessDashboard
-                    ? publicHomeContent.toolbar.dashboardLabel
-                    : publicHomeContent.toolbar.loginLabel}
-                </Button>
-              </div>
-            </div>
-
-            <div className="xl:col-span-2">
-              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2">
-                <CompactMetricChip
-                  label={publicHomeContent.metrics.total}
-                  value={labs.length}
-                  tone="green"
-                />
-                <CompactMetricChip
-                  label={publicHomeContent.metrics.westJava}
-                  value={jabarLabCount}
-                  tone="blue"
-                />
-                <CompactMetricChip
-                  label={publicHomeContent.metrics.jakarta}
-                  value={dkiLabCount}
-                  tone="amber"
-                />
-                <CompactMetricChip
-                  label={publicHomeContent.metrics.banten}
-                  value={bantenLabCount}
-                  tone="violet"
-                />
-              </div>
-            </div>
+            <span>{branding.appName}</span>
           </div>
+
+          <nav className="home-nav-links" aria-label="Navigasi beranda">
+            <a href="#peta">Peta</a>
+            <a href="#kalender">Kalender</a>
+            <a href="#artikel">Artikel</a>
+          </nav>
+
+          <div className="home-nav-actions">
+            <ThemeModeToggle size="middle" className="home-theme-button" />
+            <Button
+              href={session.canAccessDashboard ? "/admin" : "/login"}
+              type="primary"
+              size="middle"
+              className="home-login-button"
+            >
+              {session.canAccessDashboard
+                ? publicHomeContent.toolbar.dashboardLabel
+                : publicHomeContent.toolbar.loginLabel}
+              <ArrowRightOutlined aria-hidden />
+            </Button>
+          </div>
+        </header>
+
+        <section className="home-hero">
+          <div className="home-hero-copy">
+            <p className="home-hero-eyebrow">Direktori laboratorium kesehatan</p>
+            <h1>{branding.publicHomeTitle.replace(/\s+([·•])\s+/g, "\u00a0$1 ")}</h1>
+            <p className="home-hero-region">
+              <EnvironmentOutlined aria-hidden />
+              {branding.regionLabel}
+            </p>
+            <a href="#peta" className="home-hero-link">
+              Jelajahi peta
+              <ArrowDownOutlined aria-hidden />
+            </a>
+          </div>
+
+          <dl className="home-metrics">
+            <HomeMetric label="Total laboratorium" value={labs.length} featured />
+            <HomeMetric label="Jawa Barat" value={jabarLabCount} />
+            <HomeMetric label="DKI Jakarta" value={dkiLabCount} />
+            <HomeMetric label="Banten" value={bantenLabCount} />
+          </dl>
         </section>
 
         <HomeMapAgendaLayout
           labs={labs}
-          items={activity.sources}
+          items={items}
           todayKey={todayKey}
           mapTitle={branding.publicMapTitle}
           articlesSlot={
@@ -204,10 +144,10 @@ export default async function HomePage() {
           }
         />
 
-        <div className="flex flex-col gap-1.5 px-1 pb-1 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="home-footer">
           <span>© {year} {branding.organizationName}.</span>
           <span>{branding.footerTagline}</span>
-        </div>
+        </footer>
       </div>
     </main>
   );

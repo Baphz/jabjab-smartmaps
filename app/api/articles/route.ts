@@ -1,5 +1,6 @@
+import { invalidatePublicHome } from "@/lib/public-cache";
 import { NextResponse } from "next/server";
-import { getCurrentClerkSession } from "@/lib/clerk-auth";
+import { getCurrentClerkSession, requireAdminApiAccess } from "@/lib/clerk-auth";
 import {
   dateKeyToUtcDate,
   normalizeDateKeyInput,
@@ -36,6 +37,11 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const labId = normalizeText(url.searchParams.get("labId"));
   const publishedOnly = url.searchParams.get("published") !== "0";
+
+  if (!publishedOnly) {
+    const denied = await requireAdminApiAccess();
+    if (denied) return denied;
+  }
 
   const articles = await prisma.article.findMany({
     where: {
@@ -158,6 +164,8 @@ export async function POST(req: Request) {
         },
       },
     });
+
+    invalidatePublicHome();
 
     return NextResponse.json(created, { status: 201 });
   } catch (error) {

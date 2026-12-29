@@ -1,3 +1,4 @@
+import { ArrowRightOutlined, ReadOutlined } from "@ant-design/icons";
 import Link from "next/link";
 import { Button, Empty } from "antd";
 import Image from "next/image";
@@ -44,11 +45,17 @@ function ArticleCover({
   const resolved = coverImageUrl ? resolveStoredPhotoUrl(coverImageUrl) : "";
 
   if (!resolved) {
+    if (compact) {
+      return (
+        <div className="home-article-cover home-article-placeholder" aria-hidden>
+          <ReadOutlined />
+        </div>
+      );
+    }
+
     return (
       <div
-        className={`flex items-center justify-center border border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400 ${
-          compact ? "aspect-[1.9/1] rounded-2xl" : "aspect-video rounded-[18px]"
-        }`}
+        className="flex aspect-video items-center justify-center rounded-[18px] border border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400"
       >
         {siteContent.publicHome.articles.fallbackCoverLabel}
       </div>
@@ -58,7 +65,7 @@ function ArticleCover({
   return (
     <div
       className={`relative w-full overflow-hidden border border-slate-200 ${
-        compact ? "aspect-[1.9/1] rounded-2xl" : "aspect-video rounded-[18px]"
+        compact ? "home-article-cover" : "aspect-video rounded-[18px]"
       }`}
     >
       <Image
@@ -81,36 +88,37 @@ export default function RecentArticlesSection({
   compact?: boolean;
 }) {
   const sectionClass = compact
-    ? "rounded-3xl border border-sky-200 bg-sky-50/82 px-3 py-3 shadow-[0_18px_40px_rgba(15,23,42,0.05)] sm:px-3.5"
+    ? "home-panel home-articles"
     : "rounded-3xl border border-sky-200 bg-sky-50/82 px-4 py-4 shadow-[0_18px_40px_rgba(15,23,42,0.05)] lg:px-5";
   const headerTitleClass = compact
-    ? "mt-0.5 text-[1.05rem] font-semibold leading-tight tracking-[-0.03em] text-slate-900 sm:text-[1.15rem]"
+    ? "home-section-title"
     : "smartmaps-title-section mt-1";
   const headerWrapClass = compact
-    ? "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+    ? "home-articles-heading"
     : "flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between";
-  const actionButtonClass = compact ? "rounded-full px-3 py-1 text-[12px] font-medium" : "";
+  const actionButtonClass = compact ? "home-articles-link" : "";
   const emptyPanelClass = compact
     ? "smartmaps-empty-panel mt-3 rounded-3xl px-4 py-6"
     : "smartmaps-empty-panel mt-4 rounded-[20px] px-4 py-8";
   const gridClass = compact
-    ? "mt-3 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+    ? "home-article-grid"
     : "mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-5";
 
   return (
-    <section className={sectionClass}>
+    <section className={sectionClass} id={compact ? "artikel" : undefined}>
       <div className={headerWrapClass}>
-        <div>
-          <div className="smartmaps-overline">
-            {siteContent.publicHome.sections.articlesEyebrow}
-          </div>
-          <h2 className={headerTitleClass}>
-            {siteContent.publicHome.sections.articlesTitle}
-          </h2>
+        <div className={compact ? "home-section-heading" : undefined}>
+          {compact ? (
+            <span className="home-section-icon" aria-hidden><ReadOutlined /></span>
+          ) : (
+            <div className="smartmaps-overline">{siteContent.publicHome.sections.articlesEyebrow}</div>
+          )}
+          <h2 className={headerTitleClass}>{siteContent.publicHome.sections.articlesTitle}</h2>
         </div>
 
         <Button href="/artikel" className={actionButtonClass}>
           {siteContent.publicHome.sections.articlesActionLabel}
+          {compact ? <ArrowRightOutlined aria-hidden /> : null}
         </Button>
       </div>
 
@@ -127,9 +135,9 @@ export default function RecentArticlesSection({
             <Link
               key={article.id}
               href={`/artikel/${article.slug}`}
-              className={`block border border-slate-200 bg-white transition hover:border-sky-200 hover:shadow-[0_18px_34px_rgba(15,23,42,0.08)] ${
-                compact ? "rounded-3xl p-2.5" : "rounded-[20px] p-3"
-              }`}
+              className={compact
+                ? "home-article-card"
+                : "block rounded-[20px] border border-slate-200 bg-white p-3 transition hover:border-sky-200 hover:shadow-[0_18px_34px_rgba(15,23,42,0.08)]"}
             >
               <ArticleCover
                 title={article.title}
@@ -150,23 +158,11 @@ export default function RecentArticlesSection({
                 />
               </div>
 
-              <div className={compact ? "mt-1.5 text-[10.5px] text-slate-500" : "mt-2 text-[11px] text-slate-500"}>
+              <div className={compact ? "home-article-date" : "mt-2 text-[11px] text-slate-500"}>
                 {formatPublishedDate(article.publishedAt)}
               </div>
 
-              <h3
-                className={compact ? "mt-1 text-[15px] font-semibold leading-[1.25] tracking-[-0.025em] text-slate-900" : "smartmaps-title-card mt-1"}
-                style={
-                  compact
-                    ? {
-                        display: "-webkit-box",
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                      }
-                    : undefined
-                }
-              >
+              <h3 className={compact ? "home-article-title" : "smartmaps-title-card mt-1"}>
                 {article.title}
               </h3>
 

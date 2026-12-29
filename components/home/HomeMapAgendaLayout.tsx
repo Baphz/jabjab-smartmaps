@@ -4,13 +4,14 @@ import {
   ReloadOutlined,
   SearchOutlined,
   PushpinOutlined,
+  GlobalOutlined,
 } from "@ant-design/icons";
 import { Button, Input } from "antd";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import ActivityCalendar from "@/components/activity/ActivityCalendar";
 import UpcomingActivityList from "@/components/activity/UpcomingActivityList";
 import SmartMap, { type LabWithTypes, type MapLayerFilter } from "@/components/SmartMap";
-import type { ActivitySourceItem } from "@/lib/activity-calendar";
+import { hasActivityCoordinates, type ActivitySourceItem } from "@/lib/activity-calendar";
 import {
   buildLabAreaLabels,
   buildLabSearchText,
@@ -82,6 +83,7 @@ export default function HomeMapAgendaLayout({
   articlesSlot,
 }: HomeMapAgendaLayoutProps) {
   const publicHomeContent = siteContent.publicHome;
+  const mapSectionRef = useRef<HTMLElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [mapLayerFilter, setMapLayerFilter] = useState<MapLayerFilter>("all");
   const [focusedActivity, setFocusedActivity] = useState<ActivitySourceItem | null>(null);
@@ -224,18 +226,11 @@ export default function HomeMapAgendaLayout({
   }
 
   function handleSelectActivityLocation(item: ActivitySourceItem) {
-    setFocusedActivity({ ...item });
-    if (
-      typeof item.eventLatitude === "number" &&
-      Number.isFinite(item.eventLatitude) &&
-      typeof item.eventLongitude === "number" &&
-      Number.isFinite(item.eventLongitude)
-    ) {
-      setSelectedLabId(null);
-      return;
-    }
-
-    setSelectedLabId(item.labId ?? null);
+    setSearchQuery("");
+    setMapLayerFilter("all");
+    setFocusedActivity(item);
+    setSelectedLabId(hasActivityCoordinates(item) ? null : item.labId ?? null);
+    mapSectionRef.current?.scrollIntoView({ block: "nearest" });
   }
 
   function handleResetMapView() {
@@ -263,111 +258,107 @@ export default function HomeMapAgendaLayout({
   }
 
   return (
-    <div className="grid gap-2.5 xl:items-start xl:grid-cols-[minmax(0,1.18fr)_372px] 2xl:grid-cols-[minmax(0,1.24fr)_392px]">
-      <div className="flex min-w-0 flex-col gap-2.5">
-        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_18px_40px_rgba(15,23,42,0.05)]">
-          <div className="border-b border-slate-200/80 px-3 py-2.5 sm:px-3.5 sm:py-3">
-            <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,460px)] lg:items-end">
-              <div className="max-w-3xl">
-                <div className="smartmaps-overline">
-                  {siteContent.publicHome.sections.mapEyebrow}
-                </div>
-                <h2 className="smartmaps-title-section mt-0.5">
-                  {mapTitle ?? siteContent.publicHome.sections.mapTitle}
-                </h2>
-              </div>
+    <div className="home-content">
+      <section id="peta" className="home-panel home-map" ref={mapSectionRef}>
+        <div className="home-map-toolbar">
+          <div className="home-map-toolbar-main">
+            <div className="home-section-heading">
+              <span className="home-section-icon" aria-hidden>
+                <GlobalOutlined />
+              </span>
+              <h2 className="home-section-title">
+                {mapTitle ?? publicHomeContent.sections.mapTitle}
+              </h2>
+            </div>
 
-              <div className="flex w-full flex-col gap-2 sm:flex-row lg:justify-self-end">
-                <Input
-                  allowClear
+            <div className="home-search">
+              <Input
+                aria-label={publicHomeContent.map.searchPlaceholder}
+                allowClear
+                size="middle"
+                value={searchQuery}
+                prefix={<SearchOutlined aria-hidden />}
+                placeholder={publicHomeContent.map.searchPlaceholder}
+                onChange={(event) => {
+                  setSearchQuery(event.target.value);
+                  setFocusedActivity(null);
+                  setSelectedLabId(null);
+                }}
+              />
+              {normalizedSearchQuery || focusedActivity || effectiveSelectedLabId ? (
+                <Button
+                  type="default"
                   size="middle"
-                  value={searchQuery}
-                  prefix={<SearchOutlined className="text-slate-400" />}
-                  placeholder={publicHomeContent.map.searchPlaceholder}
-                  onChange={(event) => {
-                    setSearchQuery(event.target.value);
-                    setFocusedActivity(null);
-                    setSelectedLabId(null);
-                  }}
-                />
-                {normalizedSearchQuery || focusedActivity || effectiveSelectedLabId ? (
-                  <Button
-                    type="default"
-                    size="middle"
-                    icon={<ReloadOutlined />}
-                    onClick={handleResetMapView}
-                    className="smartmaps-map-reset-button min-h-10 sm:min-w-[136px] sm:self-stretch"
-                  >
-                    {publicHomeContent.map.resetLabel}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              {activeAgendaLabIds.length > 0 ? (
-                <MapPill tone="success">
-                  {activeAgendaLabIds.length} {publicHomeContent.map.activeAgendaSuffix}
-                </MapPill>
-              ) : null}
-              {normalizedSearchQuery ? (
-                <MapPill tone="search">
-                  {matchedSearchEntries.length > 0
-                    ? `${matchedSearchEntries.length} ${publicHomeContent.map.resultsLabel}`
-                    : publicHomeContent.map.noResultsLabel}
-                </MapPill>
-              ) : null}
-              {selectedLab ? (
-                <MapPill tone="focus">
-                  <PushpinOutlined />
-                  <span className="truncate">
-                    {publicHomeContent.map.focusPrefix}: {selectedLab.name}
-                  </span>
-                </MapPill>
+                  icon={<ReloadOutlined />}
+                  aria-label={publicHomeContent.map.resetLabel}
+                  onClick={handleResetMapView}
+                  className="home-reset-button"
+                >
+                  <span className="home-reset-label">{publicHomeContent.map.resetLabel}</span>
+                </Button>
               ) : null}
             </div>
+          </div>
 
-            {normalizedSearchQuery && matchedSearchEntries.length > 0 ? (
-              <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] text-slate-500">
-                {searchAreaPreview.map((label) => (
-                  <span
-                    key={label}
-                    className="rounded-full border border-blue-100 bg-blue-50/80 px-2.5 py-1"
-                  >
-                    {label}
-                  </span>
-                ))}
-              </div>
+          <div className="home-map-status" aria-live="polite">
+            {activeAgendaLabIds.length > 0 ? (
+              <MapPill tone="success">
+                {activeAgendaLabIds.length} {publicHomeContent.map.activeAgendaSuffix}
+              </MapPill>
+            ) : null}
+            {normalizedSearchQuery ? (
+              <MapPill tone="search">
+                {matchedSearchEntries.length > 0
+                  ? `${matchedSearchEntries.length} ${publicHomeContent.map.resultsLabel}`
+                  : publicHomeContent.map.noResultsLabel}
+              </MapPill>
+            ) : null}
+            {selectedLab ? (
+              <MapPill tone="focus">
+                <PushpinOutlined />
+                <span className="truncate">
+                  {publicHomeContent.map.focusPrefix}: {selectedLab.name}
+                </span>
+              </MapPill>
             ) : null}
           </div>
 
-          <div className="p-1.5 sm:p-2">
-            <div className="rounded-[18px] border border-slate-200 bg-slate-100/90 p-1.5 shadow-[0_14px_30px_rgba(15,23,42,0.04)]">
-              <div className="h-[48vh] min-h-[340px] max-h-[620px] overflow-hidden rounded-[15px] border border-slate-200/90 bg-white sm:h-[56vh] sm:min-h-[420px] lg:h-[62vh]">
-                <SmartMap
-                  labs={layerVisibleLabs}
-                  highlightedLabIds={searchedLabIds}
-                  activeLabIds={activeAgendaLabIds}
-                  focusedLabIds={searchedLabIds}
-                  mutedLabIds={mutedLabIds}
-                  bestMatchLabId={bestMatchLabId}
-                  focusedActivity={mapLayerFilter === "lab" ? null : focusedActivity}
-                  selectedLabId={effectiveSelectedLabId}
-                  onSelectLab={handleSelectLab}
-                  layerFilter={mapLayerFilter}
-                  onLayerFilterChange={handleChangeMapLayerFilter}
-                />
-              </div>
+          {normalizedSearchQuery && matchedSearchEntries.length > 0 ? (
+            <div className="home-search-areas">
+              {searchAreaPreview.map((label) => (
+                <span
+                  key={label}
+                  className="rounded-full border border-blue-100 bg-blue-50/80 px-2.5 py-1"
+                >
+                  {label}
+                </span>
+              ))}
             </div>
+          ) : null}
+        </div>
+
+        <div className="home-map-frame">
+          <div className="home-map-viewport">
+            <SmartMap
+              labs={layerVisibleLabs}
+              highlightedLabIds={searchedLabIds}
+              activeLabIds={activeAgendaLabIds}
+              focusedLabIds={searchedLabIds}
+              mutedLabIds={mutedLabIds}
+              bestMatchLabId={bestMatchLabId}
+              focusedActivity={mapLayerFilter === "lab" ? null : focusedActivity}
+              selectedLabId={effectiveSelectedLabId}
+              onSelectLab={handleSelectLab}
+              layerFilter={mapLayerFilter}
+              onLayerFilterChange={handleChangeMapLayerFilter}
+            />
           </div>
-        </section>
+        </div>
+      </section>
 
-        {articlesSlot ? <div className="hidden xl:block">{articlesSlot}</div> : null}
-      </div>
-
-      <aside className="xl:sticky xl:top-4 xl:self-start">
-        <div className="flex flex-col gap-2.5">
-          <section className="rounded-3xl border border-blue-200 bg-sky-50/80 px-2.5 py-2.5 shadow-[0_18px_40px_rgba(15,23,42,0.05)] sm:px-3 sm:py-3">
+      <aside className="home-sidebar">
+        <div className="home-sidebar-panels">
+          <section id="kalender" className="home-panel home-calendar">
             <ActivityCalendar
               items={items}
               title={publicHomeContent.sidebar.calendarTitle}
@@ -394,7 +385,7 @@ export default function HomeMapAgendaLayout({
             />
           </section>
 
-          <section className="rounded-3xl border border-emerald-200 bg-emerald-50/75 px-2.5 py-2.5 shadow-[0_18px_40px_rgba(15,23,42,0.05)] sm:px-3 sm:py-3">
+          <section className="home-panel home-agenda">
             <UpcomingActivityList
               items={items}
               title={publicHomeContent.sidebar.agendaTitle}
@@ -403,7 +394,7 @@ export default function HomeMapAgendaLayout({
               limit={4}
               compact
               emptyMessage={publicHomeContent.sidebar.emptyAgendaLabel}
-              onSelectLab={handleSelectLab}
+              onSelectActivityLocation={handleSelectActivityLocation}
               kindLabels={publicHomeContent.calendar.kinds}
               globalArticleScopeLabel={publicHomeContent.calendar.scopes.globalArticle}
               globalAgendaScopeLabel={publicHomeContent.calendar.scopes.globalAgenda}
@@ -416,7 +407,7 @@ export default function HomeMapAgendaLayout({
         </div>
       </aside>
 
-      {articlesSlot ? <div className="xl:hidden">{articlesSlot}</div> : null}
+      {articlesSlot}
     </div>
   );
 }

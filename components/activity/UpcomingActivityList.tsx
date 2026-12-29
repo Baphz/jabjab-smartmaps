@@ -9,6 +9,7 @@ import {
   formatActivityRange,
   getActivityKindLabel,
   getActivityScopeLabel,
+  hasActivityCoordinates,
   sortActivitySources,
 } from "@/lib/activity-calendar";
 import { buildAdministrativeAddressParts } from "@/lib/lab-address";
@@ -25,7 +26,7 @@ type UpcomingActivityListProps = {
   emptyMessage?: string;
   actionHref?: string;
   actionLabel?: string;
-  onSelectLab?: (labId: string) => void;
+  onSelectActivityLocation?: (item: ActivitySourceItem) => void;
   kindLabels?: Partial<Record<ActivityKind, string>>;
   globalArticleScopeLabel?: string;
   globalAgendaScopeLabel?: string;
@@ -71,7 +72,7 @@ export default function UpcomingActivityList({
   emptyMessage = "Belum ada agenda.",
   actionHref,
   actionLabel,
-  onSelectLab,
+  onSelectActivityLocation,
   kindLabels,
   globalArticleScopeLabel,
   globalAgendaScopeLabel,
@@ -117,7 +118,7 @@ export default function UpcomingActivityList({
     <Space orientation="vertical" size={compact ? 10 : 12} style={{ width: "100%" }}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <TypographyTitle level={5} style={{ marginBottom: compact ? 1 : 2 }}>
+          <TypographyTitle className="smartmaps-agenda-title" level={5} style={{ marginBottom: compact ? 1 : 2 }}>
             {title}
           </TypographyTitle>
           {description ? (
@@ -157,7 +158,7 @@ export default function UpcomingActivityList({
             return (
               <div
                 key={item.id}
-                className={`rounded-[14px] border border-slate-200/90 bg-slate-50/65 ${
+                className={`smartmaps-agenda-item rounded-[14px] border border-slate-200/90 bg-slate-50/65 ${
                   compact ? "px-2.5 py-2" : "px-3 py-2.5"
                 }`}
               >
@@ -248,12 +249,12 @@ export default function UpcomingActivityList({
                   </Button>
                 ) : null}
 
-                {item.labId && onSelectLab ? (
+                {item.kind === "lab_event" && (item.labId || hasActivityCoordinates(item)) && onSelectActivityLocation ? (
                   <Button
                     type="link"
                     size="small"
                     style={{ paddingInline: 0, height: "auto" }}
-                    onClick={() => onSelectLab(item.labId!)}
+                    onClick={() => onSelectActivityLocation(item)}
                   >
                     {viewMapLabel}
                   </Button>

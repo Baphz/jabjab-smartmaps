@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import {
   ArrowLeftOutlined,
@@ -42,7 +43,7 @@ type PageProps = {
   }>;
 };
 
-async function getPublishedArticle(slug: string) {
+const getPublishedArticle = cache(async (slug: string) => {
   return prisma.article.findFirst({
     where: {
       slug,
@@ -50,7 +51,7 @@ async function getPublishedArticle(slug: string) {
     },
     include: articleInclude,
   });
-}
+});
 
 async function getRelatedArticles(article: NonNullable<Awaited<ReturnType<typeof getPublishedArticle>>>) {
   const baseWhere = {
@@ -77,6 +78,7 @@ async function getRelatedArticles(article: NonNullable<Awaited<ReturnType<typeof
   }
 
   const preferred = await prisma.article.findMany({
+    omit: { contentHtml: true },
     where: {
       ...baseWhere,
       ...(preferredOrConditions.length > 0 ? { OR: preferredOrConditions } : {}),
@@ -92,6 +94,7 @@ async function getRelatedArticles(article: NonNullable<Awaited<ReturnType<typeof
 
   const preferredIds = preferred.map((item) => item.id);
   const fallback = await prisma.article.findMany({
+    omit: { contentHtml: true },
     where: {
       ...baseWhere,
       ...(preferredIds.length > 0 ? { id: { notIn: [article.id, ...preferredIds] } } : {}),

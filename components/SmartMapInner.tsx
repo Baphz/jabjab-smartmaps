@@ -111,13 +111,25 @@ function MapViewportController({
   const previousFocusKeyRef = useRef("");
 
   useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function focusOnPoint(position: L.LatLngTuple, zoom: number, duration: number) {
+      if (reduceMotion) {
+        map.stop();
+        map.setView(position, zoom, { animate: false });
+        return;
+      }
+
+      map.flyTo(position, zoom, { animate: true, duration, easeLinearity: 0.14 });
+    }
+
     function animateToBounds(
       bounds: L.LatLngBounds,
       options: { padding: [number, number]; maxZoom: number; duration?: number }
     ) {
       map.stop();
 
-      if (!hasInitializedRef.current) {
+      if (!hasInitializedRef.current || reduceMotion) {
         map.fitBounds(bounds, {
           padding: options.padding,
           maxZoom: options.maxZoom,
@@ -145,11 +157,7 @@ function MapViewportController({
         !hasInitializedRef.current ||
         previousActivityFocusKeyRef.current !== activityFocusKey
       ) {
-        map.flyTo([focusedActivity.eventLatitude!, focusedActivity.eventLongitude!], 13, {
-          animate: true,
-          duration: 1.08,
-          easeLinearity: 0.14,
-        });
+        focusOnPoint([focusedActivity.eventLatitude!, focusedActivity.eventLongitude!], 13, 1.08);
         previousSelectedLabIdRef.current = selectedLab?.id ?? null;
         previousActivityFocusKeyRef.current = activityFocusKey;
         previousFocusKeyRef.current = focusKey;
@@ -159,11 +167,7 @@ function MapViewportController({
     }
 
     if (selectedLab) {
-      map.flyTo([selectedLab.latitude, selectedLab.longitude], 11, {
-        animate: true,
-        duration: 1.02,
-        easeLinearity: 0.14,
-      });
+      focusOnPoint([selectedLab.latitude, selectedLab.longitude], 11, 1.02);
       previousSelectedLabIdRef.current = selectedLab.id;
       previousActivityFocusKeyRef.current = "";
       previousFocusKeyRef.current = focusKey;
@@ -254,10 +258,10 @@ function createLabIcon(
   muted: boolean,
   bestMatch: boolean
 ) {
-  const photoUrl = resolvePhotoUrl(photoValue);
-  const style = photoUrl ? `background-image:url('${photoUrl}')` : "";
+  const photoUrl = selected ? resolvePhotoUrl(photoValue) : null;
   const classes = [
     "lab-pin",
+    photoUrl ? "" : "lab-pin-dot",
     selected ? "lab-pin-selected" : "",
     active ? "lab-pin-active" : "",
     highlighted ? "lab-pin-search" : "",
@@ -267,13 +271,19 @@ function createLabIcon(
     .filter(Boolean)
     .join(" ");
 
+  const pin = document.createElement("div");
+  pin.className = classes;
+
+  if (photoUrl) {
+    const photo = document.createElement("div");
+    photo.className = "lab-pin-photo";
+    photo.style.backgroundImage = `url(${JSON.stringify(photoUrl)})`;
+    pin.append(photo);
+  }
+
   return L.divIcon({
     className: "",
-    html: `
-      <div class="${classes}">
-        <div class="lab-pin-photo" style="${style}"></div>
-      </div>
-    `,
+    html: pin,
     iconSize: [42, 54],
     iconAnchor: [21, 50],
     popupAnchor: [0, -42],
@@ -1017,6 +1027,7 @@ export default function SmartMapInner({
                       selectedLabMarkerRef.current = marker;
                     }
                   }}
+                  title={lab.name}
                   position={[lab.latitude, lab.longitude]}
                   icon={createLabIcon(
                     lab.labPhotoUrl,

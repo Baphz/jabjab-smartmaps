@@ -187,6 +187,7 @@ function FeaturedArticleCard({
 export default async function ArticlesPage() {
   const [articles, branding] = await Promise.all([
     prisma.article.findMany({
+      omit: { contentHtml: true },
       where: {
         isPublished: true,
       },

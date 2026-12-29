@@ -3500,3 +3500,12 @@ html.theme-dark .smartmaps-article-share-action-label {
     border-radius: 16px;
   }
 }
+
+.lab-pin.lab-pin-dot {
+  top: 23px;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 5px rgb(15 23 42 / 35%);
+}

@@ -1,3 +1,4 @@
+import { invalidateAppBranding } from "@/lib/public-cache";
 import { NextResponse } from "next/server";
 import { requireAdminApiAccess } from "@/lib/clerk-auth";
 import { prisma } from "@/lib/prisma";
@@ -56,6 +57,8 @@ export async function POST(req: Request) {
         publicMapTitle: normalizeOptionalString(body.publicMapTitle),
       },
     });
+
+    invalidateAppBranding();
 
     return NextResponse.json({ ok: true, settings });
   } catch (error) {

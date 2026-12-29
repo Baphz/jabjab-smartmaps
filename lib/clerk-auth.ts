@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
@@ -36,7 +37,7 @@ function getUserLabName(user: UserWithMetadata) {
   return typeof value === "string" && value.trim() ? value : null;
 }
 
-export async function getCurrentClerkSession() {
+export const getCurrentClerkSession = cache(async function getCurrentClerkSession() {
   const { userId } = await auth();
 
   if (!userId) {
@@ -68,7 +69,7 @@ export async function getCurrentClerkSession() {
     isLabAdmin: role === LAB_ADMIN_ROLE,
     canAccessDashboard: role === ADMIN_ROLE || role === LAB_ADMIN_ROLE,
   };
-}
+});
 
 export async function requireAdminApiAccess() {
   const session = await getCurrentClerkSession();

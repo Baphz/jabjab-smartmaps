@@ -31,9 +31,7 @@ function dateKeyToIndonesiaBoundaryDate(
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-export function buildDefaultActivityRange() {
-  const currentYear = getCurrentIndonesiaYear();
-
+export function buildDefaultActivityRange(currentYear = getCurrentIndonesiaYear()) {
   return {
     rangeStart:
       dateKeyToIndonesiaBoundaryDate(`${currentYear}-01-01`, "start") ??
@@ -89,7 +87,7 @@ function mapHolidayTypeToKind(type: HolidayType): ActivitySourceItem["kind"] {
 export function mapLabEventToActivitySource(
   event: LabEvent & {
     lab: { id: string; name: string } | null;
-    relatedArticle: { slug: string; title: string } | null;
+    relatedArticle: { slug: string; title: string; isPublished: boolean } | null;
   }
 ): ActivitySourceItem {
   return {
@@ -154,7 +152,7 @@ export function mapHolidayToActivitySource(
 }
 
 export function mapArticleToActivitySource(
-  article: Article & { lab: { id: string; name: string } | null }
+  article: Omit<Article, "contentHtml"> & { lab: { id: string; name: string } | null }
 ): ActivitySourceItem {
   const dateKey = formatDateKey(article.publishedAt);
 
@@ -248,6 +246,7 @@ export async function getActivitySources(args: ActivityQueryArgs = {}) {
         },
         relatedArticle: {
           select: {
+            isPublished: true,
             slug: true,
             title: true,
           },
@@ -261,6 +260,7 @@ export async function getActivitySources(args: ActivityQueryArgs = {}) {
     }),
     includeArticles
       ? prisma.article.findMany({
+          omit: { contentHtml: true },
           where: articleWhere,
           include: {
             lab: {
@@ -280,7 +280,13 @@ export async function getActivitySources(args: ActivityQueryArgs = {}) {
     holidays,
     articles,
     sources: [
-      ...events.map(mapLabEventToActivitySource),
+      ...events.map((event) =>
+        mapLabEventToActivitySource(
+          args.onlyPublished && !event.relatedArticle?.isPublished
+            ? { ...event, relatedArticle: null }
+            : event
+        )
+      ),
       ...articles.map(mapArticleToActivitySource),
       ...holidays.map(mapHolidayToActivitySource),
     ],

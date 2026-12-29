@@ -1,4 +1,5 @@
 // app/api/labs/route.ts
+import { invalidatePublicHome } from "@/lib/public-cache";
 import { NextResponse } from "next/server";
 import { requireAdminApiAccess } from "@/lib/clerk-auth";
 import { buildLabAddress, normalizeWhitespace, type LabCityTypeValue, type LabVillageTypeValue } from "@/lib/lab-address";
@@ -132,6 +133,8 @@ export async function POST(req: Request) {
       },
       include: { types: true },
     });
+    invalidatePublicHome();
+
     return NextResponse.json(labWithTypes, { status: 201 });
   } catch (err: unknown) {
     console.error("POST /api/labs error:", err);

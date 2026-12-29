@@ -14,13 +14,13 @@ import {
   addMonthsUtc,
   buildMonthCells,
   CALENDAR_WEEKDAY_LABELS,
-  expandActivitySources,
   formatActivityRange,
   formatFullDate,
   formatMonthKey,
   formatMonthTitle,
   getActivityKindLabel,
   getActivityScopeLabel,
+  hasActivityCoordinates,
   isSameMonth,
   parseDateKey,
   parseMonthKey,
@@ -102,8 +102,7 @@ function getMonthBounds(monthKey: string) {
   };
 }
 
-function overlapsMonth(item: ActivitySourceItem, monthKey: string) {
-  const { monthStartKey, monthEndKey } = getMonthBounds(monthKey);
+function overlapsMonth(item: ActivitySourceItem, { monthStartKey, monthEndKey }: ReturnType<typeof getMonthBounds>) {
   if (!monthStartKey || !monthEndKey) return false;
 
   return item.startDate <= monthEndKey && item.endDate >= monthStartKey;
@@ -127,15 +126,6 @@ function sortDayItems(items: ActivitySourceItem[]) {
 
     return a.title.localeCompare(b.title, "id");
   });
-}
-
-function hasActivityCoordinates(item: ActivitySourceItem) {
-  return (
-    typeof item.eventLatitude === "number" &&
-    Number.isFinite(item.eventLatitude) &&
-    typeof item.eventLongitude === "number" &&
-    Number.isFinite(item.eventLongitude)
-  );
 }
 
 function isWeekendDate(date: Date) {
@@ -212,26 +202,35 @@ export default function ActivityCalendar({
     [items]
   );
 
-  const defaultDateKey = sortedItems.find((item) => item.endDate >= todayKey)?.startDate ?? todayKey;
+  const nextActivity = sortedItems.find((item) => item.endDate >= todayKey);
+  const defaultDateKey = nextActivity && nextActivity.startDate > todayKey
+    ? nextActivity.startDate
+    : todayKey;
   const [monthKey, setMonthKey] = useState(defaultDateKey.slice(0, 7));
   const [selectedDateKey, setSelectedDateKey] = useState(defaultDateKey);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
-  const dayItems = useMemo(() => expandActivitySources(sortedItems), [sortedItems]);
+  const monthStart = useMemo(
+    () => parseMonthKey(monthKey) ?? parseMonthKey(todayKey.slice(0, 7)),
+    [monthKey, todayKey]
+  );
+  const cells = useMemo(() => buildMonthCells(monthStart ?? new Date()), [monthStart]);
   const dayMap = useMemo(() => {
     const map = new Map<string, ActivitySourceItem[]>();
-
-    for (const item of dayItems) {
-      const current = map.get(item.dateKey) ?? [];
-      current.push(item);
-      map.set(item.dateKey, current);
+    const first = cells[0].dateKey;
+    const last = cells[cells.length - 1].dateKey;
+    for (const item of sortedItems) {
+      if (item.endDate < first || item.startDate > last) continue;
+      for (const { dateKey } of cells) {
+        if (dateKey < item.startDate || dateKey > item.endDate) continue;
+        const entries = map.get(dateKey) ?? [];
+        entries.push(item);
+        map.set(dateKey, entries);
+      }
     }
-
     return map;
-  }, [dayItems]);
+  }, [cells, sortedItems]);
 
-  const monthStart = parseMonthKey(monthKey) ?? parseMonthKey(todayKey.slice(0, 7));
-  const cells = useMemo(() => buildMonthCells(monthStart ?? new Date()), [monthStart]);
   const selectedItems = sortDayItems(dayMap.get(selectedDateKey) ?? []);
   const selectedDate = parseDateKey(selectedDateKey);
   const selectedIsWeekend = selectedDate ? isWeekendDate(selectedDate) : false;
@@ -240,7 +239,10 @@ export default function ActivityCalendar({
   );
   const selectedIsRegularHoliday = selectedIsWeekend && !selectedHasSpecialHoliday;
   const visibleMonthItems = useMemo(
-    () => sortedItems.filter((item) => overlapsMonth(item, monthKey)),
+    () => {
+      const bounds = getMonthBounds(monthKey);
+      return sortedItems.filter((item) => overlapsMonth(item, bounds));
+    },
     [monthKey, sortedItems]
   );
 
@@ -283,9 +285,11 @@ export default function ActivityCalendar({
 
     const nextMonth = addMonthsUtc(monthStart, direction);
     const nextMonthKey = formatMonthKey(nextMonth);
-    const nextSelected =
-      sortedItems.find((item) => overlapsMonth(item, nextMonthKey))?.startDate ??
-      `${nextMonthKey}-01`;
+    const bounds = getMonthBounds(nextMonthKey);
+    const first = sortedItems.find((item) => overlapsMonth(item, bounds));
+    const nextSelected = first && first.startDate > bounds.monthStartKey
+      ? first.startDate
+      : bounds.monthStartKey;
 
     startTransition(() => {
       setMonthKey(nextMonthKey);
@@ -333,7 +337,7 @@ export default function ActivityCalendar({
     <Space orientation="vertical" size={compact ? 10 : 12} style={{ width: "100%" }}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <TypographyTitle level={5} style={{ marginBottom: compact ? 1 : 2 }}>
+          <TypographyTitle className="smartmaps-calendar-title" level={5} style={{ marginBottom: compact ? 1 : 2 }}>
             {title}
           </TypographyTitle>
           {description ? (
@@ -397,18 +401,18 @@ export default function ActivityCalendar({
         </div>
       ) : null}
 
-      <div className={`rounded-2xl border border-slate-200 bg-slate-50/80 ${compact ? "p-2.5" : "p-3"}`}>
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+      <div className={`smartmaps-calendar-panel rounded-2xl border border-slate-200 bg-slate-50/80 ${compact ? "p-2.5" : "p-3"}`}>
+        <div className="smartmaps-calendar-toolbar flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <TypographyTitle level={5} style={{ marginBottom: compact ? 1 : 2 }}>
+            <TypographyTitle className="smartmaps-calendar-month" level={5} style={{ marginBottom: compact ? 1 : 2 }}>
               {formatMonthTitle(monthKey)}
             </TypographyTitle>
           </div>
 
           <Space wrap size={[8, 8]}>
             <Space size={4}>
-              <Button icon={<LeftOutlined />} onClick={() => moveMonth(-1)} size="small" />
-              <Button icon={<RightOutlined />} onClick={() => moveMonth(1)} size="small" />
+              <Button aria-label="Bulan sebelumnya" icon={<LeftOutlined />} onClick={() => moveMonth(-1)} size="small" />
+              <Button aria-label="Bulan berikutnya" icon={<RightOutlined />} onClick={() => moveMonth(1)} size="small" />
             </Space>
             <Button
               size="small"
@@ -424,7 +428,7 @@ export default function ActivityCalendar({
           </Space>
         </div>
 
-        <div className={`flex flex-wrap gap-2 ${compact ? "mt-2.5" : "mt-4"}`}>
+        <div className={`smartmaps-calendar-legend flex flex-wrap gap-2 ${compact ? "mt-2.5" : "mt-4"}`}>
           {(["lab_event", "article", "libur_nasional", "cuti_bersama"] as const).map((kind) => (
             <span
               key={kind}
@@ -485,6 +489,9 @@ export default function ActivityCalendar({
                   <button
                     key={cell.dateKey}
                     type="button"
+                    aria-label={formatFullDate(cell.dateKey)}
+                    aria-current={isToday ? "date" : undefined}
+                    aria-pressed={isSelected}
                     onClick={() => handleSelectDate(cell.dateKey)}
                     className={`smartmaps-calendar-day relative overflow-visible ${compact ? "min-h-14 rounded-[13px] px-1 py-1.5" : "min-h-[76px] rounded-2xl px-2 py-1.5"} border text-left transition ${
                       cell.isCurrentMonth

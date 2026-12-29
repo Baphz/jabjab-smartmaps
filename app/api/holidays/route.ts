@@ -1,3 +1,4 @@
+import { invalidatePublicHome } from "@/lib/public-cache";
 import { HolidayType } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { requireAdminApiAccess } from "@/lib/clerk-auth";
@@ -95,6 +96,8 @@ export async function POST(req: Request) {
         isActive,
       },
     });
+
+    invalidatePublicHome();
 
     return NextResponse.json(holiday, { status: 201 });
   } catch (error) {

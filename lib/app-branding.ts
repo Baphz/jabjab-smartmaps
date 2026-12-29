@@ -1,6 +1,8 @@
 import "server-only";
 
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { APP_BRANDING_TAG } from "@/lib/public-cache";
 import { prisma } from "@/lib/prisma";
 import { siteContent } from "@/lib/site-content";
 
@@ -35,11 +37,29 @@ function normalizeString(value: string | null | undefined, fallback: string) {
   return trimmed || fallback;
 }
 
+const readAppSettings = unstable_cache(
+  () => prisma.appSettings.findUnique({
+    where: { id: "default" },
+    select: {
+      appName: true,
+      shortName: true,
+      logoUrl: true,
+      logoAlt: true,
+      faviconUrl: true,
+      regionLabel: true,
+      organizationName: true,
+      footerTagline: true,
+      publicHomeTitle: true,
+      publicMapTitle: true,
+    },
+  }),
+  ["app-settings-v1"],
+  { revalidate: 300, tags: [APP_BRANDING_TAG] }
+);
+
 export const getAppBranding = cache(async (): Promise<AppBranding> => {
   try {
-    const settings = await prisma.appSettings.findUnique({
-      where: { id: "default" },
-    });
+    const settings = await readAppSettings();
 
     if (!settings) {
       return defaultAppBranding;

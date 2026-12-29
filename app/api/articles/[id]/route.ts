@@ -1,3 +1,4 @@
+import { invalidatePublicHome } from "@/lib/public-cache";
 import { NextResponse } from "next/server";
 import { getCurrentClerkSession } from "@/lib/clerk-auth";
 import {
@@ -59,6 +60,13 @@ export async function GET(_req: Request, context: RouteContext) {
 
   if (!article) {
     return NextResponse.json({ error: "Artikel tidak ditemukan." }, { status: 404 });
+  }
+
+  if (!article.isPublished) {
+    const session = await getCurrentClerkSession();
+    if (!session.isAdmin && !(session.isLabAdmin && session.labId && session.labId === article.labId)) {
+      return NextResponse.json({ error: "Artikel tidak ditemukan." }, { status: 404 });
+    }
   }
 
   return NextResponse.json(article);
@@ -195,6 +203,8 @@ export async function PUT(req: Request, context: RouteContext) {
       },
     });
 
+    invalidatePublicHome();
+
     return NextResponse.json(updated);
   } catch (error) {
     console.error("PUT /api/articles/[id] error:", error);
@@ -251,6 +261,8 @@ export async function DELETE(_req: Request, context: RouteContext) {
   await prisma.article.delete({
     where: { id },
   });
+
+  invalidatePublicHome();
 
   return NextResponse.json({ success: true });
 }

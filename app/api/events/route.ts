@@ -1,5 +1,6 @@
+import { invalidatePublicHome } from "@/lib/public-cache";
 import { NextResponse } from "next/server";
-import { getCurrentClerkSession } from "@/lib/clerk-auth";
+import { getCurrentClerkSession, requireAdminApiAccess } from "@/lib/clerk-auth";
 import {
   dateKeyToUtcDate,
   normalizeDateKeyInput,
@@ -81,6 +82,11 @@ export async function GET(req: Request) {
   const labId = normalizeText(url.searchParams.get("labId"));
   const publishedOnly = url.searchParams.get("published") !== "0";
 
+  if (!publishedOnly) {
+    const denied = await requireAdminApiAccess();
+    if (denied) return denied;
+  }
+
   const events = await prisma.labEvent.findMany({
     where: {
       ...(labId ? { OR: [{ labId }, { isGlobal: true }] } : null),
@@ -95,6 +101,7 @@ export async function GET(req: Request) {
       },
       relatedArticle: {
         select: {
+          isPublished: true,
           id: true,
           title: true,
           slug: true,
@@ -104,7 +111,12 @@ export async function GET(req: Request) {
     orderBy: [{ startDate: "asc" }, { title: "asc" }],
   });
 
-  return NextResponse.json(events);
+  return NextResponse.json(events.map(({ relatedArticle, ...event }) => ({
+    ...event,
+    relatedArticle: relatedArticle && (!publishedOnly || relatedArticle.isPublished)
+      ? { id: relatedArticle.id, title: relatedArticle.title, slug: relatedArticle.slug }
+      : null,
+  })));
 }
 
 export async function POST(req: Request) {
@@ -293,6 +305,8 @@ export async function POST(req: Request) {
         },
       },
     });
+
+    invalidatePublicHome();
 
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
