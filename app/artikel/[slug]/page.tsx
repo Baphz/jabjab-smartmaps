@@ -168,7 +168,7 @@ function RelatedArticleCard({
   return (
     <Link
       href={`/artikel/${article.slug}`}
-      className="smartmaps-article-related-card block rounded-3xl border border-slate-200 bg-white p-3 transition hover:border-sky-200 hover:shadow-[0_18px_36px_rgba(15,23,42,0.08)]"
+      className="smartmaps-page-panel smartmaps-page-panel-link smartmaps-article-related-card block transition-colors"
     >
       {resolvedCover ? (
         <div className="relative aspect-video overflow-hidden rounded-2xl border border-slate-200">
@@ -304,7 +304,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   return (
     <>
       <main className="min-h-screen px-3 py-4 sm:px-5">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-5">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Button href="/artikel" icon={<ArrowLeftOutlined />}>
               Semua artikel
@@ -312,8 +312,8 @@ export default async function ArticleDetailPage({ params }: PageProps) {
             <Button href="/">Kembali ke peta</Button>
           </div>
 
-          <article className="smartmaps-article-page-shell overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-[0_24px_50px_rgba(15,23,42,0.06)]">
-            <div className={`grid gap-6 px-5 py-5 sm:px-7 sm:py-7 ${resolvedCover ? "xl:grid-cols-[minmax(0,1.08fr)_minmax(320px,0.92fr)] xl:items-center" : "xl:grid-cols-[minmax(0,1fr)_minmax(300px,0.8fr)]"}`}>
+          <article className="smartmaps-page-panel smartmaps-article-page-shell overflow-hidden">
+            <div className={`grid gap-5 sm:gap-7 ${resolvedCover ? "xl:grid-cols-[minmax(0,1.08fr)_minmax(320px,0.92fr)] xl:items-center" : "xl:grid-cols-[minmax(0,1fr)_minmax(300px,0.8fr)]"}`}>
               <div className="min-w-0">
                 <div className="smartmaps-overline">Artikel</div>
 
@@ -377,15 +377,15 @@ export default async function ArticleDetailPage({ params }: PageProps) {
             </div>
           </article>
 
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_290px] xl:items-start">
-            <section className="rounded-[32px] border border-slate-200 bg-white px-5 py-6 shadow-[0_24px_48px_rgba(15,23,42,0.05)] sm:px-7 sm:py-7">
-              <div className="mx-auto max-w-[74ch]">
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start">
+            <section className="smartmaps-page-panel">
+              <div className="mx-auto max-w-[70ch]">
                 <ArticleContent html={article.contentHtml} />
               </div>
             </section>
 
             <aside className="xl:sticky xl:top-6">
-              <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-[0_18px_38px_rgba(15,23,42,0.05)]">
+              <div className="smartmaps-page-panel">
                 <div className="smartmaps-overline">Ringkasan</div>
 
                 <div className="mt-4 space-y-3">
@@ -451,7 +451,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           </div>
 
           {relatedArticles.length > 0 ? (
-            <section className="rounded-[32px] border border-slate-200 bg-white px-5 py-5 shadow-[0_20px_42px_rgba(15,23,42,0.05)] sm:px-7 sm:py-6">
+            <section className="smartmaps-page-panel">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="smartmaps-overline">Lanjut baca</div>

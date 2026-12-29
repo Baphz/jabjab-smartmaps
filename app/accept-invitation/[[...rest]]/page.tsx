@@ -19,14 +19,14 @@ export default function AcceptInvitationPage() {
 
   return (
     <main className="relative min-h-screen px-4 py-6 sm:px-6 lg:px-10">
-      <div className="mx-auto flex min-h-[calc(100vh-3rem)] max-w-7xl items-center">
+      <div className="mx-auto flex min-h-[calc(100vh-3rem)] max-w-[1120px] items-center">
         <div className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
           <ThemeModeToggle />
         </div>
 
         <Row gutter={[24, 24]} align="middle" className="w-full">
           <Col xs={24} lg={11}>
-            <Card variant="borderless">
+            <Card className="smartmaps-auth-card" variant="borderless">
               <Space orientation="vertical" size={18} style={{ width: "100%" }}>
                 <Space orientation="vertical" size={4}>
                   <Tag color="green" variant="filled">
@@ -36,7 +36,7 @@ export default function AcceptInvitationPage() {
                     Aktivasi akun Labkesda
                   </TypographyTitle>
                   <TypographyParagraph
-                    style={{ margin: 0, color: "#64748b" }}
+                    style={{ margin: 0, color: "var(--text-muted)" }}
                   >
                     Buat password pertama untuk menyelesaikan aktivasi akun yang
                     diundang melalui email.
@@ -89,14 +89,14 @@ export default function AcceptInvitationPage() {
           </Col>
 
           <Col xs={24} lg={13}>
-            <Card variant="borderless">
+            <Card className="smartmaps-auth-card" variant="borderless">
               <Space orientation="vertical" size={16} style={{ width: "100%" }}>
                 <div>
                   <TypographyTitle level={3} style={{ marginBottom: 4 }}>
                     Buat password akun
                   </TypographyTitle>
                   <TypographyParagraph
-                    style={{ marginBottom: 0, color: "#64748b" }}
+                    style={{ marginBottom: 0, color: "var(--text-muted)" }}
                   >
                     Setelah selesai, Anda akan diarahkan ke dashboard untuk
                     mengelola data laboratorium yang ditautkan ke akun ini.

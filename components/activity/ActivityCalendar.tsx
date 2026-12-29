@@ -495,13 +495,13 @@ export default function ActivityCalendar({
                     onClick={() => handleSelectDate(cell.dateKey)}
                     className={`smartmaps-calendar-day relative overflow-visible ${compact ? "min-h-14 rounded-[13px] px-1 py-1.5" : "min-h-[76px] rounded-2xl px-2 py-1.5"} border text-left transition ${
                       cell.isCurrentMonth
-                        ? "border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm"
+                        ? "border-slate-200 bg-white hover:border-slate-300"
                         : "border-transparent bg-slate-100/70 text-slate-300 hover:border-slate-200"
-                    } ${holidayToneClass} ${isToday ? "smartmaps-calendar-day-today" : ""} ${isSelected ? "smartmaps-calendar-day-selected border-sky-700 shadow-[0_12px_28px_rgba(37,99,235,0.12)]" : ""}`}
+                    } ${holidayToneClass} ${isToday ? "smartmaps-calendar-day-today" : ""} ${isSelected ? "smartmaps-calendar-day-selected" : ""}`}
                   >
                     {eventBadgeCount > 0 ? (
                       <span
-                        className={`smartmaps-calendar-event-count absolute z-2 inline-flex items-center justify-center rounded-full bg-sky-700 text-white shadow-[0_10px_24px_rgba(37,99,235,0.28)] ${
+                        className={`smartmaps-calendar-event-count absolute z-2 inline-flex items-center justify-center rounded-full ${
                           compact
                             ? "-right-1 -top-1 min-w-[22px] px-1.5 text-[10px] leading-[22px]"
                             : "-right-1.5 -top-1.5 min-w-[26px] px-1.5 text-[11px] leading-[26px]"

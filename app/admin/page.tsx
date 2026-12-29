@@ -432,8 +432,8 @@ export default async function AdminDashboardPage() {
   }
 
   return (
-    <main className="smartmaps-admin min-h-screen px-4 py-4 sm:px-6">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4">
+    <main className="smartmaps-admin min-h-screen px-3 py-4 sm:px-5 lg:px-6">
+      <div className="smartmaps-admin-shell mx-auto flex flex-col">
         <AdminHeader
           isAdmin={session.isAdmin}
           labName={session.labName}
@@ -454,7 +454,6 @@ export default async function AdminDashboardPage() {
           <Card
             variant="borderless"
             className="smartmaps-admin-panel smartmaps-admin-panel-soft-green"
-            styles={{ body: { padding: 14 } }}
           >
             <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
               <div className="min-w-0">
@@ -468,7 +467,7 @@ export default async function AdminDashboardPage() {
                         <Tag key={type.id} color="blue">
                           {type.name}
                         </Tag>
-                        ))
+                      ))
                     : null}
                 </div>
               </div>
@@ -480,7 +479,7 @@ export default async function AdminDashboardPage() {
           </Card>
         ) : null}
 
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="smartmaps-admin-metrics">
           <AdminMetricCard label="Laboratorium" value={labs.length} />
           <AdminMetricCard
             label="Agenda bulan ini"
@@ -495,11 +494,10 @@ export default async function AdminDashboardPage() {
           />
         </div>
 
-        <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="smartmaps-admin-overview">
           <Card
             variant="borderless"
             className="smartmaps-admin-panel smartmaps-admin-panel-soft-blue"
-            styles={{ body: { padding: 14 } }}
           >
             <ActivityCalendar
               items={activity.sources}
@@ -515,7 +513,6 @@ export default async function AdminDashboardPage() {
           <Card
             variant="borderless"
             className="smartmaps-admin-panel smartmaps-admin-panel-soft-green"
-            styles={{ body: { padding: 14 } }}
           >
             <UpcomingActivityList
               items={activity.sources}
@@ -531,7 +528,6 @@ export default async function AdminDashboardPage() {
         <Card
           variant="borderless"
           className="smartmaps-admin-panel"
-          styles={{ body: { padding: 14 } }}
         >
           <Tabs
             className="smartmaps-admin-tabs"

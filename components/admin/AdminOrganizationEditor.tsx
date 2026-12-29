@@ -126,7 +126,7 @@ export default function AdminOrganizationEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      <Card>
+      <Card className="smartmaps-admin-panel">
         <Space orientation="vertical" size={12} className="w-full">
           <Space wrap>
             <Tag color={isPublished ? "green" : "default"}>{isPublished ? "Terbit" : "Belum terbit"}</Tag>
@@ -171,14 +171,14 @@ export default function AdminOrganizationEditor({
         </Space>
       </Card>
 
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <Card title="Hierarki" className="min-w-0">
+      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <Card title="Hierarki" className="smartmaps-admin-panel min-w-0">
           <Space wrap className="mb-3">
             <Button icon={<PlusOutlined />} disabled={!!pendingAction} onClick={() => addNode(null)}>Tambah tingkat atas</Button>
             <Button disabled={!!pendingAction || !selected} onClick={() => addNode(activeId)}>Tambah di bawah pilihan</Button>
           </Space>
           {draft.nodes.length ? (
-            <div className="max-h-[36rem] overflow-auto">
+            <div className="max-h-[min(36rem,62svh)] overflow-auto">
               <Tree
                 aria-label="Hierarki organisasi"
                 showLine
@@ -193,7 +193,7 @@ export default function AdminOrganizationEditor({
           ) : <p>Hierarki masih kosong.</p>}
         </Card>
 
-        <Card title="Detail entri" className="min-w-0">
+        <Card title="Detail entri" className="smartmaps-admin-panel min-w-0">
           {selected ? (
             <Space orientation="vertical" size={12} className="w-full" key={selected.id}>
               <div className="grid gap-1">

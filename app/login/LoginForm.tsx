@@ -40,11 +40,10 @@ export function LoginForm({ branding }: { branding: AppBranding }) {
 
   return (
     <main className="min-h-screen px-4 py-5 sm:px-6 lg:px-10">
-      <div className="mx-auto flex min-h-[calc(100vh-2.5rem)] max-w-[520px] items-center">
+      <div className="mx-auto flex min-h-[calc(100vh-2.5rem)] max-w-[500px] items-center">
         <Card
           variant="borderless"
-          className="w-full overflow-visible rounded-[28px] border border-sky-200 bg-white shadow-[0_24px_54px_rgba(15,23,42,0.08)]"
-          styles={{ body: { padding: 24 } }}
+          className="smartmaps-auth-card w-full overflow-visible"
         >
           <Space orientation="vertical" size={20} style={{ width: "100%" }}>
             <div className="flex items-start justify-between gap-4">
@@ -94,11 +93,10 @@ export function LoginForm({ branding }: { branding: AppBranding }) {
               />
             </div>
 
-            <div className="flex items-center justify-between rounded-[18px] border border-slate-200 bg-slate-50/95 px-3.5 py-3 text-xs text-slate-500">
+            <div className="smartmaps-auth-footer">
               <span>© {getCurrentIndonesiaYear()} {branding.appName}</span>
               <Link
                 href="/"
-                className="font-medium text-slate-600 transition hover:text-slate-900"
               >
                 {siteContent.login.backToMapLabel}
               </Link>

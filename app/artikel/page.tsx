@@ -44,7 +44,7 @@ function ArticleCard({
   return (
     <Link
       href={`/artikel/${slug}`}
-      className="group block rounded-[24px] border border-slate-200 bg-white p-4 shadow-[0_18px_38px_rgba(15,23,42,0.04)] transition hover:border-sky-300 hover:shadow-[0_20px_42px_rgba(15,23,42,0.08)]"
+      className="smartmaps-page-panel smartmaps-page-panel-link group block transition-colors"
     >
       {resolvedCover ? (
         <div className="relative aspect-video w-full overflow-hidden rounded-[18px] border border-slate-200">
@@ -135,7 +135,7 @@ function FeaturedArticleCard({
   return (
     <Link
       href={`/artikel/${slug}`}
-      className="group grid gap-5 rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_18px_40px_rgba(15,23,42,0.05)] transition hover:border-sky-300 hover:shadow-[0_20px_44px_rgba(15,23,42,0.08)] lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:items-center"
+      className="smartmaps-page-panel smartmaps-page-panel-link group grid gap-5 transition-colors lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:items-center"
     >
       <div className="min-w-0">
         <ArticleOriginMeta
@@ -216,8 +216,8 @@ export default async function ArticlesPage() {
 
   return (
     <main className="min-h-screen px-3 py-4 sm:px-5">
-      <div className="mx-auto flex max-w-[1320px] flex-col gap-4">
-        <section className="smartmaps-article-directory-hero rounded-[32px] border border-slate-200 bg-white px-5 py-5 shadow-[0_20px_44px_rgba(15,23,42,0.05)] sm:px-7 sm:py-6">
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-4">
+        <section className="smartmaps-page-panel smartmaps-article-directory-hero">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
             <div>
               <div className="smartmaps-overline">Artikel</div>

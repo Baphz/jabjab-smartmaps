@@ -20,11 +20,10 @@ export function ModalPageLayout({
 }: ModalPageLayoutProps) {
   return (
     <main className="min-h-screen px-4 py-6 sm:px-6">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-[1080px]">
         <Card
           variant="borderless"
-          className="rounded-3xl border border-sky-100 bg-sky-50/70 shadow-[0_18px_38px_rgba(15,23,42,0.05)]"
-          styles={{ body: { padding: 18 } }}
+          className="smartmaps-admin-panel"
         >
           <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <Space orientation="vertical" size={4}>
@@ -35,7 +34,7 @@ export function ModalPageLayout({
                 {title}
               </TypographyTitle>
               <TypographyParagraph
-                style={{ marginBottom: 0, color: "#64748b" }}
+                style={{ marginBottom: 0, color: "var(--text-muted)" }}
               >
                 Kelola detail data pada halaman kerja ini lalu tutup untuk kembali ke dashboard.
               </TypographyParagraph>

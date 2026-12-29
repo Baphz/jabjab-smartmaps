@@ -9,7 +9,7 @@ export default async function AdminOrganizationPage() {
   const { draft, revision, isPublished } = await getOrganizationDraft();
 
   return (
-    <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-3 py-5 sm:px-5">
+    <main className="mx-auto flex max-w-[1120px] flex-col gap-5 px-3 py-5 sm:px-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="smartmaps-title-page">Struktur Organisasi</h1>
         <div className="flex flex-wrap items-center gap-2">

@@ -47,7 +47,6 @@ export default function AdminHeader({
     <Card
       variant="borderless"
       className="smartmaps-admin-panel smartmaps-admin-panel-soft-blue"
-      styles={{ body: { padding: 14 } }}
     >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
