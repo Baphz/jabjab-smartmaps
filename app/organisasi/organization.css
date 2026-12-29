@@ -1,108 +1,278 @@
 .organization-page {
   min-height: 100vh;
-  padding: 1rem clamp(0.75rem, 3vw, 2.5rem) 2.5rem;
+  padding: 0.875rem clamp(0.75rem, 3vw, 2.5rem) 2.5rem;
+  background: radial-gradient(ellipse at top, var(--surface-green), transparent 32rem), var(--background);
 }
 
 .organization-shell {
-  max-width: 72rem;
+  max-width: 78rem;
   margin-inline: auto;
 }
 
-.organization-nav,
-.organization-heading {
+.organization-nav {
   display: flex;
   align-items: center;
-}
-
-.organization-nav,
-.organization-heading {
   justify-content: space-between;
   gap: 1rem;
+  margin-bottom: 1rem;
 }
 
 .organization-back {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  color: var(--foreground);
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  border-radius: 0.65rem;
+  padding: 0.45rem 0.75rem;
+  color: var(--ink-green);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 750;
+}
+
+.organization-back:hover {
+  background: var(--action-bg);
+  color: var(--action-text);
 }
 
 .organization-heading {
-  flex-wrap: wrap;
-  margin: 1.25rem 0;
-  border: 1px solid var(--border);
-  border-radius: var(--panel-radius);
-  padding: clamp(1rem, 2.5vw, 1.6rem);
-  background: linear-gradient(125deg, var(--surface-green), var(--surface-strong) 72%);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  justify-items: start;
+  gap: 0.65rem;
+  margin-bottom: 1.1rem;
+  border-radius: 1.35rem;
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+  background: linear-gradient(115deg, #0e3b38 10%, #146452 88%);
   box-shadow: var(--panel-shadow);
+}
+
+.organization-heading::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-radial-gradient(circle at 100% 115%, transparent 0 31px, rgb(181 244 219 / 15%) 32px 33px, transparent 34px 55px);
+  mask-image: linear-gradient(to right, transparent 35%, black 90%);
+  content: "";
 }
 
 .organization-heading h1 {
   margin: 0;
-  font-size: clamp(1.6rem, 3vw, 2.6rem);
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  line-height: 1.13;
+  color: #fff;
+  font-size: clamp(1.65rem, 4vw, 3.05rem);
+  font-weight: 780;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.organization-heading p {
-  margin: 0 0 0.45rem;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
+.organization-region,
+.organization-period {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: #d4f8e9;
+  font-size: 0.775rem;
+  font-weight: 650;
 }
 
 .organization-period {
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  padding: 0.4rem 0.75rem;
-  background: var(--surface-violet);
-  color: var(--ink-violet);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.organization-charts {
-  display: grid;
-  gap: 1rem;
+  border: 1px solid rgb(203 249 231 / 35%);
+  border-radius: 100px;
+  padding: 0.35rem 0.65rem;
+  background: rgb(12 53 47 / 46%);
 }
 
 .organization-chart {
   min-width: 0;
   border: 1px solid var(--border);
-  border-radius: var(--panel-radius);
-  background: var(--surface);
+  border-radius: 1.35rem;
+  background: var(--surface-strong);
   box-shadow: var(--panel-shadow);
 }
 
-.organization-chart-viewport {
-  overflow-x: auto;
+.organization-chart-header,
+.organization-toolbar,
+.organization-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+  padding-inline: clamp(0.7rem, 2vw, 1.25rem);
 }
 
+.organization-chart-header {
+  justify-content: space-between;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.organization-chart-header h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.organization-chart-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.2rem;
+  background: var(--surface-muted);
+}
+
+.organization-chart button {
+  min-height: 2.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  color: var(--foreground);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.organization-chart button:not(:disabled):hover {
+  background: var(--surface-green);
+  color: var(--ink-green);
+}
+
+.organization-chart button:focus-visible,
+.organization-back:focus-visible,
 .organization-chart-viewport:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  border-radius: inherit;
 }
 
-.organization-scroll-hint {
-  margin: 0;
-  padding: 0.75rem 1rem 0;
+.organization-chart-tabs button {
+  padding-inline: 0.65rem;
+  color: var(--text-muted);
+}
+
+.organization-chart-tabs button[aria-pressed="true"] {
+  border-color: var(--action-border);
+  background: var(--action-bg);
+  color: var(--action-text);
+  box-shadow: var(--panel-shadow);
+}
+
+.organization-toolbar {
+  padding-block: 0.65rem 0.4rem;
+}
+
+.organization-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  padding: 0.15rem;
+  background: var(--surface);
+}
+
+.organization-toolbar-group > span,
+.organization-jumps > span {
+  padding-inline: 0.45rem;
   color: var(--text-muted);
   font-size: 0.75rem;
-  text-align: center;
+  font-weight: 750;
+}
+
+.organization-toolbar-group button {
+  min-width: 2.25rem;
+  background: var(--surface-strong);
+}
+
+.organization-toolbar-group button:disabled {
+  color: var(--text-muted);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.organization-toolbar-group .organization-zoom-value {
+  min-width: 3.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.organization-chart .organization-overview {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-inline: 0.6rem;
+  color: var(--ink-green);
+}
+
+.organization-jumps {
+  gap: 0.35rem;
+  padding-block: 0.15rem 0.35rem;
+}
+
+.organization-jumps > span {
+  padding-inline-start: 0;
+}
+
+.organization-jumps button {
+  border-color: var(--border-blue);
+  padding: 0.25rem 0.65rem;
+  background: var(--surface-blue);
+  color: var(--ink-blue);
+}
+
+.organization-help {
+  margin: 0;
+  padding: 0.15rem clamp(0.7rem, 2vw, 1.25rem) 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.775rem;
+  line-height: 1.5;
+}
+
+.organization-chart-viewport {
+  height: clamp(25rem, 66svh, 45rem);
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 1.35rem 1.35rem;
+  background: radial-gradient(circle, var(--border-strong) 1px, transparent 1.25px) 0 0 / 18px 18px, var(--surface-muted);
+  scrollbar-color: var(--focus-ring) var(--surface-muted);
+  cursor: grab;
+}
+
+.organization-chart-viewport[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.organization-chart-viewport[data-compact] {
+  height: auto;
+  min-height: min(19rem, 44svh);
+  max-height: clamp(25rem, 66svh, 45rem);
+}
+
+.organization-chart-viewport:focus-visible {
+  outline-offset: -3px;
+}
+
+.organization-canvas {
+  --organization-column: 5.05rem;
+  --organization-connector-height: 2rem;
+  --organization-line: var(--focus-ring);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  padding: 1.5rem clamp(0.5rem, 2vw, 1.75rem) 2.5rem;
 }
 
 .organization-tree {
-  --organization-column: clamp(4.125rem, 6.5vw, 5.5rem);
-  --organization-connector-height: 2rem;
-  --organization-line: var(--focus-ring);
   display: grid;
   width: max-content;
   margin: 0 auto;
-  padding: 1.5rem 0.625rem;
+  padding: 0;
   list-style: none;
 }
 
@@ -119,10 +289,10 @@
   justify-content: center;
   gap: 0.25rem;
   min-width: 0;
-  margin-inline: 0.25rem;
+  margin-inline: 0.3rem;
   border: 1px solid var(--border);
-  border-radius: 0.85rem;
-  padding: 0.7rem 0.45rem;
+  border-radius: 0.95rem;
+  padding: 0.75rem 0.55rem;
   background: var(--surface-strong);
   box-shadow: var(--panel-shadow);
   text-align: center;
@@ -141,14 +311,14 @@
   color: var(--action-text);
 }
 
-.organization-card :is(h2, h3) {
+.organization-card :is(h3, h4) {
   margin: 0;
   font-size: 0.875rem;
-  font-weight: 750;
+  font-weight: 800;
   line-height: 1.35;
 }
 
-.organization-card h2 {
+.organization-card h3 {
   font-size: 1rem;
 }
 
@@ -162,7 +332,10 @@
 /* Parent stem and the horizontal line between the outermost children. */
 .organization-connector::before,
 .organization-connector::after,
-.organization-card:not([data-root])::before {
+.organization-card:not([data-root])::before,
+.organization-stages::before,
+.organization-stage::before,
+.organization-stage::after {
   position: absolute;
   content: "";
   pointer-events: none;
@@ -191,23 +364,103 @@
   height: calc(var(--organization-connector-height) / 2);
 }
 
+.organization-leadership {
+  min-width: calc(2 * var(--organization-rail-offset) + 1rem);
+}
+
+.organization-stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.organization-stages,
+.organization-stage {
+  position: relative;
+}
+
+.organization-stage:not(:last-child) {
+  padding-bottom: 1.35rem;
+}
+
+/* Keep the direct reporting line to Ketua alongside the intermediate tiers. */
+.organization-stages:has(> :nth-child(2))::before,
+.organization-stage + .organization-stage::after {
+  top: 0;
+  right: 50%;
+  width: var(--organization-rail-offset);
+  border-top: 2px solid var(--organization-line);
+}
+
+.organization-stage:not(:last-child)::before {
+  inset: 0 auto 0 calc(50% - var(--organization-rail-offset));
+  border-left: 2px solid var(--organization-line);
+}
+
 .organization-avatar {
   position: relative;
   display: grid;
-  width: 3rem;
+  width: 4.15rem;
   place-items: center;
   aspect-ratio: 1;
   overflow: hidden;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.35rem;
+  border: 2px solid var(--surface-strong);
   border-radius: 50%;
   background: var(--surface-blue);
   color: var(--ink-blue);
-  font-size: 0.875rem;
-  font-weight: 750;
+  font-size: 1rem;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px var(--border-blue);
 }
 
 .organization-avatar img {
+  border-radius: inherit;
   object-fit: cover;
+}
+
+.organization-member-stack {
+  justify-content: flex-start;
+  gap: 0.45rem;
+  padding: 0.6rem 0.45rem 0.35rem;
+}
+
+.organization-member-stack h4 {
+  color: var(--ink-green);
+}
+
+.organization-member-stack ul {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.organization-member {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.15rem;
+  text-align: start;
+}
+
+.organization-member + .organization-member {
+  border-top: 1px solid var(--border);
+}
+
+.organization-member .organization-avatar {
+  flex-shrink: 0;
+  width: 1.9rem;
+  margin: 0;
+  font-size: 0.65rem;
+}
+
+.organization-member .organization-name {
+  font-size: 0.75rem;
+}
+
+.organization-member .organization-affiliation {
+  font-size: 0.68rem;
 }
 
 .organization-role,
@@ -218,7 +471,8 @@
 }
 
 .organization-role {
-  font-weight: 700;
+  color: var(--ink-green);
+  font-weight: 800;
 }
 
 .organization-role:last-child,
@@ -226,7 +480,7 @@
   color: var(--foreground);
   font-size: 0.875rem;
   font-weight: 750;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .organization-empty {
@@ -235,4 +489,62 @@
   padding: clamp(1rem, 2.5vw, 1.5rem);
   background: var(--surface-strong);
   color: var(--text-muted);
+}
+
+@media (max-width: 40rem) {
+  .organization-chart-header {
+    align-items: flex-start;
+  }
+
+  .organization-toolbar {
+    column-gap: 0.25rem;
+    padding-inline: 0.55rem;
+  }
+
+  .organization-toolbar-group {
+    gap: 0.05rem;
+    padding: 0.1rem;
+  }
+
+  .organization-toolbar-group > span {
+    padding-inline: 0.25rem;
+  }
+
+  .organization-toolbar-group button,
+  .organization-chart .organization-overview {
+    min-width: 1.75rem;
+  }
+
+  .organization-toolbar-group .organization-zoom-value {
+    min-width: 2.65rem;
+  }
+
+  .organization-chart .organization-overview {
+    justify-content: center;
+    padding-inline: 0.25rem;
+    border-color: var(--border-green);
+    background: var(--surface-green);
+  }
+
+  .organization-overview span:not(.anticon) {
+    display: none;
+  }
+
+  .organization-canvas {
+    --organization-column: 4.4rem;
+  }
+
+  .organization-avatar {
+    width: 3.75rem;
+  }
+}
+
+@media (max-width: 23rem) {
+  .organization-chart .organization-overview {
+    padding-inline: 0.55rem;
+  }
+
+  .organization-overview span:not(.anticon) {
+    display: inline;
+  }
 }

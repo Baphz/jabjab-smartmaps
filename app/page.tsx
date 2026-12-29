@@ -86,7 +86,7 @@ export default async function HomePage() {
               <a href="#peta">Peta</a>
               <a href="#kalender">Kalender</a>
               <a href="#artikel">Artikel</a>
-              <Link href="/organisasi">Organisasi</Link>
+              <Link href="/organisasi" className="whitespace-nowrap">Struktur Organisasi</Link>
             </nav>
             <p className="home-region"><EnvironmentOutlined aria-hidden /> {branding.regionLabel}</p>
           </div>
