@@ -1,39 +1,24 @@
 /* Public directory */
 .smartmaps-home {
-  --home-background: #f2f5ef;
-  --home-panel: #fff;
-  --home-subtle: #f4f7f3;
-  --home-ink: #142922;
-  --home-muted: #546961;
-  --home-line: #dce6df;
-  --home-accent: #17634d;
-  --home-action: #103c31;
-  --home-action-hover: #1d5846;
-  --home-ring: #2b8165;
-  --home-tint: #e7f2eb;
-  --home-shadow: 0 5px 18px rgb(20 57 42 / 5%);
+  --home-background: var(--background);
+  --home-panel: var(--surface-strong);
+  --home-subtle: var(--surface-muted);
+  --home-ink: var(--foreground);
+  --home-muted: var(--text-muted);
+  --home-line: var(--border);
+  --home-accent: var(--action-bg);
+  --home-action: var(--action-bg);
+  --home-action-hover: var(--action-hover);
+  --home-ring: var(--focus-ring);
+  --home-tint: var(--surface-blue);
+  --home-shadow: var(--panel-shadow);
   --home-radius: 1.375rem;
-  --home-gap: clamp(1rem, 2vw, 1.5rem);
+  --home-gap: clamp(0.75rem, 1.35vw, 1.125rem);
   --home-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
   min-height: 100vh;
-  padding: 0 clamp(0.75rem, 3vw, 3rem) 1.75rem;
+  padding: clamp(0.625rem, 1.5vw, 1.125rem);
   background: var(--home-background);
   color: var(--home-ink);
-}
-
-html.theme-dark .smartmaps-home {
-  --home-background: #101a17;
-  --home-panel: #172520;
-  --home-subtle: #1e3029;
-  --home-ink: #eef6f0;
-  --home-muted: #afc2b8;
-  --home-line: #30453c;
-  --home-accent: #a1e0bd;
-  --home-action: #c4edd1;
-  --home-action-hover: #e2f7e8;
-  --home-ring: #9adbb7;
-  --home-tint: #213a2e;
-  --home-shadow: 0 5px 18px rgb(0 0 0 / 14%);
 }
 
 .home-shell {
@@ -43,247 +28,157 @@ html.theme-dark .smartmaps-home {
   margin-inline: auto;
 }
 
-/* Navigation */
-.home-nav {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.375rem 1rem;
-  padding: 0.875rem 0 0;
+/* Header */
+.home-header {
+  padding: clamp(0.875rem, 1.6vw, 1.25rem);
 }
 
+.home-header-top,
+.home-header-bottom,
 .home-brand,
 .home-nav-actions,
 .home-nav-links,
 .home-section-heading,
-.home-hero-region,
-.home-hero-link {
+.home-region {
   display: flex;
   align-items: center;
 }
 
+.home-header-top,
+.home-header-bottom {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.home-header-bottom {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--home-line);
+}
+
 .home-brand {
-  gap: 0.625rem;
-  font-size: 0.875rem;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.home-brand-copy {
+  min-width: 0;
+}
+
+.home-brand h1 {
+  margin-block: 0.25rem 0;
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
   font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  letter-spacing: -0.04em;
+  line-height: 1.17;
+  overflow-wrap: anywhere;
 }
 
 .home-logo {
   position: relative;
-  flex: 0 0 2.5rem;
+  display: grid;
+  place-items: center;
+  flex: 0 0 3rem;
   aspect-ratio: 1;
   overflow: hidden;
   border: 1px solid var(--home-line);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--home-panel);
+  color: var(--home-accent);
+  font-size: 0.875rem;
+  font-weight: 800;
 }
 
 .home-nav-links {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  gap: 1.5rem;
-  min-height: 2.5rem;
-  border-bottom: 1px solid var(--home-line);
+  flex-wrap: wrap;
+  gap: 0.25rem 1.15rem;
 }
 
 .home-nav-links a {
   position: relative;
-  padding-block: 0.625rem;
+  padding-block: 0.55rem;
   color: var(--home-muted);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 750;
   text-decoration: none;
 }
 
-.home-nav-links a::after {
-  position: absolute;
-  inset: auto 0 0.375rem;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  content: "";
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 220ms var(--home-ease);
-}
-
-.home-nav-links a:hover,
-.home-nav-links a:focus-visible {
+.home-nav-links a:is(:hover, :focus-visible) {
   color: var(--home-accent);
 }
 
-.home-nav-links a:is(:hover, :focus-visible)::after {
-  transform: scaleX(1);
+.home-region {
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--home-muted);
+  font-size: 0.75rem;
 }
 
 .home-nav-actions {
   gap: 0.5rem;
 }
 
-.smartmaps-home .home-theme-button.ant-btn {
-  min-width: 2.5rem;
-  min-height: 2.5rem;
-  border-color: var(--home-line) !important;
-  border-radius: 0.75rem;
-  background: var(--home-panel) !important;
-  color: var(--home-ink) !important;
+.smartmaps-home .home-theme-button.ant-btn,
+.smartmaps-home .home-login-button.ant-btn.ant-btn-primary {
+  min-height: 2.35rem;
+  border-radius: 0.65rem;
   box-shadow: none !important;
 }
 
+.smartmaps-home .home-theme-button.ant-btn {
+  min-width: 2.35rem;
+  border-color: var(--home-line) !important;
+  background: var(--home-panel) !important;
+  color: var(--home-ink) !important;
+}
+
 .smartmaps-home .home-login-button.ant-btn.ant-btn-primary {
-  min-height: 2.5rem;
   border-color: var(--home-action) !important;
-  border-radius: 0.75rem;
-  padding-inline: 0.875rem;
   background: var(--home-action) !important;
-  color: var(--home-background) !important;
+  color: var(--action-text) !important;
   font-size: 0.8125rem;
-  font-weight: 800;
-  box-shadow: none !important;
+  font-weight: 750;
 }
 
 .smartmaps-home .home-login-button.ant-btn.ant-btn-primary:hover {
   background: var(--home-action-hover) !important;
 }
 
-/* Directory overview */
-.home-hero {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  gap: clamp(1.375rem, 4vw, 3.25rem);
-  overflow: hidden;
-  align-items: center;
-  border: 1px solid #224a3d;
-  border-radius: clamp(1.375rem, 3vw, 2rem);
-  padding: clamp(1.375rem, 3.5vw, 3.125rem);
-  background: radial-gradient(ellipse at 98% 0%, #2e654c, transparent 60%),
-    linear-gradient(120deg, #112c24, #103a2f);
-  color: #f2fbf5;
-  box-shadow: 0 12px 42px rgb(23 58 43 / 13%);
-}
-
-.home-hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: -66% -14% -85% 23%;
-  background: repeating-radial-gradient(
-    ellipse at center,
-    transparent 0 17px,
-    rgb(193 236 206 / 13%) 18px 19px,
-    transparent 20px 25px
-  );
-  mask-image: linear-gradient(90deg, transparent, #000 68%);
-  content: "";
-  transform: rotate(-21deg);
-  pointer-events: none;
-}
-
-.home-hero-copy {
-  min-width: 0;
-}
-
-.home-hero-eyebrow {
-  margin: 0 0 0.65rem;
-  color: #b9e4cc;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-.home-hero h1 {
-  max-width: 26ch;
-  margin: 0;
-  color: #f5fcf6;
-  font-size: clamp(1.8rem, 4.2vw, 3.65rem);
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  line-height: 1.08;
-  overflow-wrap: anywhere;
-  text-wrap: pretty;
-}
-
-.home-hero-region {
-  gap: 0.5rem;
-  margin-block: 0.95rem 1.375rem;
-  color: #c4e3d1;
-  font-size: clamp(0.75rem, 1.5vw, 0.875rem);
-  line-height: 1.5;
-}
-
-.home-hero-link {
-  width: fit-content;
-  min-height: 2.75rem;
-  gap: 0.75rem;
-  border-radius: 0.75rem;
-  padding-inline: 1rem;
-  background: #d5f2dc;
-  color: #133a2e;
-  font-size: 0.8125rem;
-  font-weight: 800;
-  text-decoration: none;
-  transition: background 180ms ease, transform 220ms var(--home-ease);
-}
-
-.home-hero-link .anticon,
-.home-articles-link .anticon {
-  transition: transform 220ms var(--home-ease);
-}
-
-.home-hero-link:is(:hover, :focus-visible) {
-  background: #eefbf0;
-}
-
-.home-hero-link:is(:hover, :focus-visible) .anticon {
-  transform: translateY(3px);
-}
-
 .home-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.5rem, 1vw, 0.75rem);
-  min-width: 0;
-  margin: 0;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
 }
 
 .home-metric {
   display: flex;
-  flex-direction: column-reverse;
-  justify-content: center;
-  gap: 0.375rem;
-  border: 1px solid rgb(211 247 223 / 19%);
-  border-radius: 1rem;
-  padding: clamp(0.75rem, 1.7vw, 1.125rem);
-  background: rgb(10 42 32 / 50%);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
+  border: 1px solid var(--home-line);
+  border-radius: 0.7rem;
+  padding: 0.45rem 0.65rem;
+  background: var(--home-subtle);
 }
 
 .home-metric-featured {
-  border-color: #aadbbb;
-  background: #ccebd6;
-  color: #123c2c;
+  background: var(--home-tint);
 }
 
 .home-metric dt {
-  color: #cce6d5;
-  font-size: 0.75rem;
+  color: var(--home-muted);
+  font-size: 0.72rem;
   font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.home-metric-featured dt {
-  color: #285341;
 }
 
 .home-metric dd {
   margin: 0;
-  font-size: clamp(1.5rem, 3vw, 2.45rem);
+  color: var(--home-accent);
+  font-size: 1rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.06em;
-  line-height: 1;
 }
 
 /* Public panels */
@@ -411,7 +306,7 @@ html.theme-dark .smartmaps-home {
 }
 
 .home-map-viewport {
-  height: clamp(22rem, 58svh, 38rem);
+  height: clamp(22rem, 60svh, 39rem);
   overflow: hidden;
   border: 1px solid var(--home-line);
   border-radius: 1rem;
@@ -420,6 +315,10 @@ html.theme-dark .smartmaps-home {
 
 .home-map-viewport > div > div {
   border-radius: 0;
+}
+
+html.theme-dark .home-map-viewport .leaflet-tile-pane {
+  filter: brightness(1.4);
 }
 
 .home-map-viewport .leaflet-bar {
@@ -494,7 +393,7 @@ html.theme-dark .smartmaps-home {
 }
 
 .smartmaps-home .home-calendar .smartmaps-calendar-day:is(.smartmaps-calendar-day-today, .smartmaps-calendar-day-selected) > span:last-child {
-  color: var(--home-background) !important;
+  color: var(--action-text) !important;
 }
 
 .home-calendar .smartmaps-calendar-day-today::before {
@@ -537,6 +436,10 @@ html.theme-dark .smartmaps-home {
   color: var(--home-accent) !important;
   font-size: 0.8125rem;
   font-weight: 750;
+}
+
+.home-articles-link .anticon {
+  transition: transform 180ms var(--home-ease);
 }
 
 .home-articles-link:is(:hover, :focus-visible) .anticon {
@@ -627,24 +530,8 @@ html.theme-dark .smartmaps-home {
 }
 
 @media (min-width: 42rem) {
-  .home-nav {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    min-height: 3.75rem;
-    padding-top: 0.75rem;
-  }
-
-  .home-nav-links {
-    grid-column: 2;
-    grid-row: 1;
-    border: 0;
-  }
-
-  .home-nav-actions {
-    justify-self: end;
-  }
-
-  .home-hero {
-    grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 1fr);
+  .home-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .home-map-toolbar-main {
@@ -652,28 +539,18 @@ html.theme-dark .smartmaps-home {
   }
 }
 
-@media (min-width: 67.5rem) {
+@media (min-width: 70rem) {
   .home-content {
-    grid-template-columns: minmax(0, 1fr) minmax(20rem, 28%);
+    grid-template-columns: minmax(0, 1fr) clamp(21rem, 27vw, 24rem);
     align-items: start;
   }
 
-  .home-articles {
-    grid-column: 1 / -1;
+  .home-sidebar {
+    grid-area: 1 / 2 / span 2;
   }
 }
 
-/* Animate small, visible changes and respect the visitor's motion preference. */
-@keyframes home-enter {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes home-contours {
-  from { opacity: 0; transform: rotate(-26deg) scale(0.94); }
-  to { opacity: 1; transform: rotate(-21deg) scale(1); }
-}
-
+/* Keep movement limited to interaction feedback. */
 @keyframes home-status-enter {
   from { opacity: 0; transform: translateY(4px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -684,32 +561,6 @@ html.theme-dark .smartmaps-home {
     scroll-behavior: smooth;
   }
 
-  .home-hero::before {
-    animation: home-contours 1000ms var(--home-ease) backwards;
-  }
-
-  .home-hero-copy {
-    animation: home-enter 460ms var(--home-ease) both;
-  }
-
-  .home-metric {
-    animation: home-enter 420ms var(--home-ease) both;
-  }
-
-  .home-metric:nth-child(1) { animation-delay: 70ms; }
-  .home-metric:nth-child(2) { animation-delay: 115ms; }
-  .home-metric:nth-child(3) { animation-delay: 160ms; }
-  .home-metric:nth-child(4) { animation-delay: 205ms; }
-
-  .home-map,
-  .home-sidebar {
-    animation: home-enter 450ms var(--home-ease) 90ms backwards;
-  }
-
-  .home-sidebar {
-    animation-delay: 155ms;
-  }
-
   .home-map-status > *,
   .home-search-areas > * {
     animation: home-status-enter 200ms var(--home-ease) both;
@@ -717,16 +568,6 @@ html.theme-dark .smartmaps-home {
 
   .home-calendar .smartmaps-calendar-day:active {
     transform: scale(0.94);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .home-articles {
-      animation: home-enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 23%;
-    }
   }
 }
 

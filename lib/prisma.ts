@@ -60,6 +60,7 @@ function isCompatiblePrismaClient(client: PrismaClient | undefined) {
     "masterHoliday",
     "article",
     "appSettings",
+    "organizationStructure",
   ] as const;
 
   const clientRecord = client as unknown as Record<string, unknown>;

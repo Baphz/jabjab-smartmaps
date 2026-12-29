@@ -3,6 +3,7 @@
 import {
   HomeOutlined,
   LogoutOutlined,
+  ApartmentOutlined,
   PlusOutlined,
 } from "@ant-design/icons";
 import { App, Button, Card, Space, Tag, Typography } from "antd";
@@ -100,6 +101,11 @@ export default function AdminHeader({
           <Button size="small" href="/" icon={<HomeOutlined />}>
             Peta
           </Button>
+          {isAdmin ? (
+            <Button size="small" href="/admin/organisasi" icon={<ApartmentOutlined />}>
+              Struktur Organisasi
+            </Button>
+          ) : null}
           {isAdmin ? (
             <Button size="small" href="/admin/new" icon={<PlusOutlined />} type="primary">
               Tambah Lab

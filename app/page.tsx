@@ -1,8 +1,9 @@
-import { ArrowDownOutlined, ArrowRightOutlined, EnvironmentOutlined } from "@ant-design/icons";
+import { EnvironmentOutlined } from "@ant-design/icons";
 import { Button } from "antd";
-import Image from "next/image";
+import Link from "next/link";
 import "./home.css";
 import RecentArticlesSection from "@/components/article/RecentArticlesSection";
+import HomeBrandLogo from "@/components/home/HomeBrandLogo";
 import HomeMapAgendaLayout from "@/components/home/HomeMapAgendaLayout";
 import ThemeModeToggle from "@/components/theme/ThemeModeToggle";
 import { formatDateKey, getCurrentIndonesiaYear } from "@/lib/activity-calendar";
@@ -57,55 +58,37 @@ export default async function HomePage() {
   return (
     <main className="smartmaps-home min-h-screen">
       <div className="home-shell">
-        <header className="home-nav">
-          <div className="home-brand">
-            <div className="home-logo">
-              <Image
-                src={branding.logoUrl}
-                alt={branding.logoAlt}
-                fill
-                sizes="40px"
-                unoptimized
-                className="object-contain"
-              />
+        <header className="home-panel home-header">
+          <div className="home-header-top">
+            <div className="home-brand">
+              <HomeBrandLogo src={branding.logoUrl} alt={branding.logoAlt} />
+              <div className="home-brand-copy">
+                <div className="smartmaps-overline">{branding.appName}</div>
+                <h1>{branding.publicHomeTitle.replace(/\s+([·•])\s+/g, "\u00a0$1 ")}</h1>
+              </div>
             </div>
-            <span>{branding.appName}</span>
+            <div className="home-nav-actions">
+              <ThemeModeToggle size="middle" className="home-theme-button" />
+              <Button
+                href={session.canAccessDashboard ? "/admin" : "/login"}
+                type="primary"
+                className="home-login-button"
+              >
+                {session.canAccessDashboard
+                  ? publicHomeContent.toolbar.dashboardLabel
+                  : publicHomeContent.toolbar.loginLabel}
+              </Button>
+            </div>
           </div>
 
-          <nav className="home-nav-links" aria-label="Navigasi beranda">
-            <a href="#peta">Peta</a>
-            <a href="#kalender">Kalender</a>
-            <a href="#artikel">Artikel</a>
-          </nav>
-
-          <div className="home-nav-actions">
-            <ThemeModeToggle size="middle" className="home-theme-button" />
-            <Button
-              href={session.canAccessDashboard ? "/admin" : "/login"}
-              type="primary"
-              size="middle"
-              className="home-login-button"
-            >
-              {session.canAccessDashboard
-                ? publicHomeContent.toolbar.dashboardLabel
-                : publicHomeContent.toolbar.loginLabel}
-              <ArrowRightOutlined aria-hidden />
-            </Button>
-          </div>
-        </header>
-
-        <section className="home-hero">
-          <div className="home-hero-copy">
-            <p className="home-hero-eyebrow">Direktori laboratorium kesehatan</p>
-            <h1>{branding.publicHomeTitle.replace(/\s+([·•])\s+/g, "\u00a0$1 ")}</h1>
-            <p className="home-hero-region">
-              <EnvironmentOutlined aria-hidden />
-              {branding.regionLabel}
-            </p>
-            <a href="#peta" className="home-hero-link">
-              Jelajahi peta
-              <ArrowDownOutlined aria-hidden />
-            </a>
+          <div className="home-header-bottom">
+            <nav className="home-nav-links" aria-label="Navigasi beranda">
+              <a href="#peta">Peta</a>
+              <a href="#kalender">Kalender</a>
+              <a href="#artikel">Artikel</a>
+              <Link href="/organisasi">Organisasi</Link>
+            </nav>
+            <p className="home-region"><EnvironmentOutlined aria-hidden /> {branding.regionLabel}</p>
           </div>
 
           <dl className="home-metrics">
@@ -114,7 +97,7 @@ export default async function HomePage() {
             <HomeMetric label="DKI Jakarta" value={dkiLabCount} />
             <HomeMetric label="Banten" value={bantenLabCount} />
           </dl>
-        </section>
+        </header>
 
         <HomeMapAgendaLayout
           labs={labs}

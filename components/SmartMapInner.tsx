@@ -20,7 +20,7 @@ import {
 } from "react-leaflet";
 import MapAttributionBadge from "@/components/map/MapAttributionBadge";
 import { useAppTheme } from "@/components/theme/AppThemeProvider";
-import { resolveStoredPhotoUrl } from "@/lib/drive-file";
+import { buildGoogleDriveThumbnailUrl, extractGoogleDriveFileId, resolveStoredPhotoUrl } from "@/lib/drive-file";
 import { formatActivityRange, type ActivitySourceItem } from "@/lib/activity-calendar";
 import {
   buildAdministrativeAddressParts,
@@ -258,7 +258,7 @@ function createLabIcon(
   muted: boolean,
   bestMatch: boolean
 ) {
-  const photoUrl = selected ? resolvePhotoUrl(photoValue) : null;
+  const photoUrl = resolvePhotoUrl(photoValue);
   const classes = [
     "lab-pin",
     photoUrl ? "" : "lab-pin-dot",
@@ -275,9 +275,17 @@ function createLabIcon(
   pin.className = classes;
 
   if (photoUrl) {
-    const photo = document.createElement("div");
+    const driveId = extractGoogleDriveFileId(photoValue)
+      ?? /^\/api\/drive-files\/([A-Za-z0-9_-]+)$/.exec(photoUrl)?.[1];
+    const photo = document.createElement("img");
     photo.className = "lab-pin-photo";
-    photo.style.backgroundImage = `url(${JSON.stringify(photoUrl)})`;
+    photo.alt = "";
+    photo.loading = "lazy";
+    photo.decoding = "async";
+    if (driveId) {
+      photo.addEventListener("error", () => { photo.src = photoUrl; }, { once: true });
+    }
+    photo.src = driveId ? buildGoogleDriveThumbnailUrl(driveId, 128) : photoUrl;
     pin.append(photo);
   }
 
@@ -594,7 +602,7 @@ export default function SmartMapInner({
     () => new Set(layerFilter === "lab" ? [] : activeLabIds),
     [activeLabIds, layerFilter]
   );
-  const tileLayerUrl = getCartoTileUrl("voyager");
+  const tileLayerUrl = getCartoTileUrl(mode === "dark" ? "dark_all" : "voyager");
   const selectedLabAreaDetails = useMemo(() => {
     if (!selectedLab) return [];
 

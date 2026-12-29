@@ -1,11 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #eef4fa;
-  --foreground: #0f172a;
+  --background: #f2f5fa;
+  --foreground: #16263c;
+  --action-bg: #245bb4;
+  --action-hover: #194786;
+  --action-text: #ffffff;
+  --focus-ring: #3c75c5;
+  --panel-shadow: 0 5px 18px rgb(28 52 86 / 5%);
   --surface: rgba(255, 255, 255, 0.92);
   --surface-strong: #ffffff;
-  --surface-muted: #edf3fa;
+  --surface-muted: #edf2f8;
   --surface-blue: #ebf3ff;
   --surface-green: #eefbf5;
   --surface-amber: #fff6e4;
@@ -27,8 +32,8 @@
   --accent-event-soft: rgba(44, 159, 179, 0.14);
   --accent-idle: #d64555;
   --accent-idle-soft: rgba(214, 69, 85, 0.16);
-  --text-muted: #5c6d82;
-  --text-soft: #7b8aa1;
+  --text-muted: #53657d;
+  --text-soft: #61738b;
   --map-background: #d5e1ea;
 }
 
@@ -121,12 +126,17 @@ body {
 }
 
 html.theme-dark {
-  --background: #0b1220;
-  --foreground: #e6edf7;
-  --surface: rgba(20, 29, 45, 0.96);
-  --surface-strong: #162136;
-  --surface-muted: #1b2740;
-  --surface-blue: rgba(27, 60, 122, 0.62);
+  --background: #101927;
+  --foreground: #edf4ff;
+  --action-bg: #b7d5ff;
+  --action-hover: #d8e8ff;
+  --action-text: #10233c;
+  --focus-ring: #9fc6ff;
+  --panel-shadow: 0 5px 18px rgb(0 0 0 / 14%);
+  --surface: rgba(23, 36, 56, 0.96);
+  --surface-strong: #172438;
+  --surface-muted: #203048;
+  --surface-blue: #233956;
   --surface-green: rgba(22, 92, 72, 0.58);
   --surface-amber: rgba(120, 79, 17, 0.58);
   --surface-violet: rgba(78, 54, 140, 0.58);
@@ -147,16 +157,9 @@ html.theme-dark {
   --accent-event-soft: rgba(69, 179, 199, 0.18);
   --accent-idle: #e05b68;
   --accent-idle-soft: rgba(224, 91, 104, 0.22);
-  --text-muted: #b1bfd1;
-  --text-soft: #8d9cb0;
-  --map-background: #d5e1ea;
-}
-
-html.theme-dark body {
-  background:
-    radial-gradient(circle at top, rgba(47, 111, 237, 0.14), transparent 34%),
-    radial-gradient(circle at bottom right, rgba(44, 159, 179, 0.1), transparent 28%),
-    #0b1220;
+  --text-muted: #b0c0d5;
+  --text-soft: #98abc5;
+  --map-background: #202a34;
 }
 
 html.theme-dark .text-slate-950,
@@ -292,7 +295,7 @@ html.theme-dark .ant-upload-wrapper .ant-upload-select {
 html.theme-dark .ant-input::placeholder,
 html.theme-dark .ant-input-number-input::placeholder,
 html.theme-dark .ant-select-selection-placeholder {
-  color: #64748b !important;
+  color: var(--text-soft) !important;
 }
 
 html.theme-dark .ant-btn-default:hover,
@@ -408,28 +411,20 @@ html.theme-dark .smartmaps-header-toggle-button.ant-btn:focus {
   color: #f8fbff !important;
 }
 
-html.theme-dark .smartmaps-header-action-button.ant-btn.ant-btn-primary {
-  background: #4f83ff !important;
-  border-color: #4f83ff !important;
-  color: #f8fbff !important;
-  box-shadow: 0 12px 26px rgba(47, 111, 237, 0.3) !important;
-}
-
 html.theme-dark .ant-tabs-tab-active .ant-tabs-tab-btn {
-  color: #f8fafc !important;
+  color: var(--foreground) !important;
 }
 
-html.theme-dark .ant-btn-primary {
-  background: #4f83ff !important;
-  border-color: #4f83ff !important;
-  color: #f8fbff !important;
-  box-shadow: 0 10px 24px rgba(47, 111, 237, 0.28) !important;
+html.theme-dark .ant-btn-primary:not(.ant-btn-dangerous, :disabled, .ant-btn-disabled) {
+  background: var(--action-bg) !important;
+  border-color: var(--action-bg) !important;
+  color: var(--action-text) !important;
+  box-shadow: none !important;
 }
 
-html.theme-dark .ant-btn-primary:hover,
-html.theme-dark .ant-btn-primary:focus {
-  background: #6a98ff !important;
-  border-color: #6a98ff !important;
+html.theme-dark .ant-btn-primary:not(.ant-btn-dangerous, :disabled, .ant-btn-disabled):is(:hover, :focus-visible) {
+  background: var(--action-hover) !important;
+  border-color: var(--action-hover) !important;
 }
 
 html.theme-dark .ant-pagination .ant-pagination-item,
@@ -1408,8 +1403,7 @@ html.theme-dark .ant-table-placeholder > td {
   height: 100%;
   border-radius: 9999px;
   background: #ffffff;
-  background-size: cover;
-  background-position: center;
+  object-fit: cover;
   overflow: hidden;
   border: 2px solid rgba(255, 255, 255, 0.9);
 }

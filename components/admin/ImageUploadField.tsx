@@ -28,9 +28,10 @@ type ImageUploadFieldProps = {
     | "article-cover"
     | "article-inline"
     | "app-logo"
-    | "app-favicon";
+    | "app-favicon"
+    | "organization-photo";
   labId?: string | null;
-  bucket?: "profile" | "article" | "branding";
+  bucket?: "profile" | "article" | "branding" | "organization";
   title?: string;
   disabled?: boolean;
 };

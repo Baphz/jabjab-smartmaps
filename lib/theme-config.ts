@@ -4,8 +4,8 @@ export type AppThemeMode = "light" | "dark";
 
 const sharedTheme: ThemeConfig = {
   token: {
-    colorPrimary: "#2f6fed",
-    colorInfo: "#2f6fed",
+    colorPrimary: "#245bb4",
+    colorInfo: "#245bb4",
     colorSuccess: "#2fa67c",
     colorWarning: "#d9a441",
     colorError: "#d95c5c",
@@ -64,18 +64,20 @@ export function getAntdThemeConfig(mode: AppThemeMode): ThemeConfig {
     algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
     token: {
       ...sharedTheme.token,
-      colorBgBase: isDark ? "#0b1220" : "#f3f6fb",
-      colorBgLayout: isDark ? "#0f1728" : "#edf3fa",
-      colorBgContainer: isDark ? "#162136" : "#ffffff",
-      colorFillAlter: isDark ? "#1b2740" : "#edf3fa",
-      colorTextBase: isDark ? "#e6edf7" : "#0f172a",
-      colorBorderSecondary: isDark ? "#33435d" : "#d8e1eb",
+      colorPrimary: isDark ? "#a9ccff" : "#245bb4",
+      colorInfo: isDark ? "#a9ccff" : "#245bb4",
+      colorBgBase: isDark ? "#101927" : "#f2f5fa",
+      colorBgLayout: isDark ? "#101927" : "#f2f5fa",
+      colorBgContainer: isDark ? "#172438" : "#ffffff",
+      colorFillAlter: isDark ? "#203048" : "#edf2f8",
+      colorTextBase: isDark ? "#edf4ff" : "#16263c",
+      colorBorderSecondary: isDark ? "#33455f" : "#dce5f0",
     },
     components: {
       ...sharedTheme.components,
       Table: {
-        borderColor: isDark ? "#33435d" : "#d8e1eb",
-        headerBg: isDark ? "#1b2740" : "#f7f9fc",
+        borderColor: isDark ? "#33455f" : "#dce5f0",
+        headerBg: isDark ? "#203048" : "#f2f5fa",
       },
     },
   };

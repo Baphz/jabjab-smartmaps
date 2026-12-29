@@ -156,3 +156,10 @@ model AppSettings {
   publicMapTitle   String?
   updatedAt        DateTime @updatedAt
 }
+model OrganizationStructure {
+  id        String   @id @default("default")
+  draft     Json
+  published Json?
+  revision  Int      @default(1)
+  updatedAt DateTime @updatedAt
+}

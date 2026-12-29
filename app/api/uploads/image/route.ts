@@ -57,6 +57,13 @@ export async function POST(req: Request) {
     const bucket = normalizeBucket(formData.get("bucket"));
     const requestedLabId = normalizeLabId(formData.get("labId"));
 
+    if ((bucket === "organization" || kind === "organization-photo") && !session.isAdmin) {
+      return NextResponse.json(
+        { error: "Hanya Super Admin yang bisa mengunggah foto pengurus." },
+        { status: 403 }
+      );
+    }
+
     if (!(fileEntry instanceof File)) {
       return NextResponse.json(
         { error: "File gambar tidak ditemukan." },
