@@ -1,9 +1,11 @@
 "use client";
 
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
-import { App, Button, Space, Table, Tag, Typography, message } from "antd";
+import { DeleteOutlined, EditOutlined, SearchOutlined } from "@ant-design/icons";
+import { App, Button, Input, Space, Table, Tag, Typography, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { normalizeSearchValue } from "@/lib/lab-address";
 
 const { Text: TypographyText } = Typography;
 
@@ -23,6 +25,13 @@ export default function AdminLabsTable({ labs, canDelete }: Props) {
   const router = useRouter();
   const { modal } = App.useApp();
   const [messageApi, contextHolder] = message.useMessage();
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const terms = normalizeSearchValue(search).split(" ").filter(Boolean);
+  const visibleLabs = labs.filter(({ name, address }) => {
+    const searchable = normalizeSearchValue(`${name} ${address}`);
+    return terms.every((term) => searchable.includes(term));
+  });
 
   const handleDelete = (lab: AdminLabRow) => {
     modal.confirm({
@@ -122,13 +131,25 @@ export default function AdminLabsTable({ labs, canDelete }: Props) {
   return (
     <>
       {contextHolder}
+      <Input
+        aria-label="Cari laboratorium"
+        className="mb-3 max-w-sm"
+        placeholder="Cari nama atau alamat laboratorium"
+        prefix={<SearchOutlined aria-hidden />}
+        allowClear
+        value={search}
+        onChange={(event) => {
+          setSearch(event.target.value);
+          setPage(1);
+        }}
+      />
       <Table
         className="smartmaps-admin-table"
         rowKey="id"
         columns={columns}
-        dataSource={labs}
-        pagination={{ pageSize: 8, showSizeChanger: false }}
-        locale={{ emptyText: "Belum ada data laboratorium." }}
+        dataSource={visibleLabs}
+        pagination={{ current: page, pageSize: 8, showSizeChanger: false, onChange: setPage }}
+        locale={{ emptyText: terms.length ? "Laboratorium yang dicari tidak ditemukan." : "Belum ada data laboratorium." }}
       />
     </>
   );
