@@ -299,6 +299,34 @@
   overflow-wrap: anywhere;
 }
 
+.organization-card-person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  align-items: start;
+  justify-items: center;
+  row-gap: 0;
+}
+
+.organization-card-person > .organization-avatar {
+  grid-row: 1;
+  margin-bottom: 0.6rem;
+}
+
+.organization-card-person > .organization-role {
+  grid-row: 2;
+}
+
+.organization-card-person > .organization-name {
+  grid-row: 3;
+  margin-top: 0.25rem;
+}
+
+.organization-card-person > .organization-affiliation {
+  grid-row: 4;
+  margin-top: 0.25rem;
+}
+
 .organization-card-group {
   border-color: var(--border-green);
   background: var(--surface-green);

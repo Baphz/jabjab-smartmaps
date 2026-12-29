@@ -12,6 +12,8 @@ import "./organization.css";
 type BranchLayout = ReturnType<typeof layoutOrganizationBranch>;
 type MemberStacks = ReadonlyMap<string, OrganizationTreeNode[]>;
 
+const cardRowSpan = 4;
+
 function entryId(id: string) {
   return `organization-entry-${id}`;
 }
@@ -48,10 +50,10 @@ function OrganizationBranch({
   memberStacks?: MemberStacks;
 }) {
   const column = origin + node.column;
-  const row = 2 * tier + 1;
+  const row = (cardRowSpan + 1) * tier + 1;
   const lastChild = node.children.at(-1);
   const members = memberStacks?.get(node.id);
-  const position = { gridColumn: `${column} / span 2`, gridRow: row };
+  const position = { gridColumn: `${column} / span 2`, gridRow: `${row} / span ${cardRowSpan}` };
 
   return (
     <li className="organization-branch" role="listitem">
@@ -96,7 +98,7 @@ function OrganizationBranch({
             aria-hidden
             style={{
               gridColumn: `${column + node.children[0].column} / ${column + lastChild.column + 2}`,
-              gridRow: row + 1,
+              gridRow: row + cardRowSpan,
             }}
           />
           <ul className="organization-children" role="list">
