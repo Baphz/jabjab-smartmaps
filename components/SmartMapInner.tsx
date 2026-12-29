@@ -19,7 +19,6 @@ import {
   useMap,
 } from "react-leaflet";
 import MapAttributionBadge from "@/components/map/MapAttributionBadge";
-import { useAppTheme } from "@/components/theme/AppThemeProvider";
 import { buildGoogleDriveThumbnailUrl, extractGoogleDriveFileId, resolveStoredPhotoUrl } from "@/lib/drive-file";
 import { formatActivityRange, type ActivitySourceItem } from "@/lib/activity-calendar";
 import {
@@ -538,7 +537,6 @@ export default function SmartMapInner({
   onLayerFilterChange,
 }: SmartMapInnerProps) {
   const mapContent = siteContent.publicHome.map;
-  const { mode } = useAppTheme();
   const [isMapReady, setIsMapReady] = useState(false);
   const [internalSelectedLabId, setInternalSelectedLabId] = useState<string | null>(
     null
@@ -602,7 +600,7 @@ export default function SmartMapInner({
     () => new Set(layerFilter === "lab" ? [] : activeLabIds),
     [activeLabIds, layerFilter]
   );
-  const tileLayerUrl = getCartoTileUrl(mode === "dark" ? "dark_all" : "voyager");
+  const tileLayerUrl = getCartoTileUrl("voyager");
   const selectedLabAreaDetails = useMemo(() => {
     if (!selectedLab) return [];
 
@@ -887,7 +885,7 @@ export default function SmartMapInner({
 
   return (
     <div className="h-full">
-      <div className="relative min-h-0 h-full overflow-hidden rounded-[22px]">
+      <div className="relative min-h-0 h-full">
         <div className="smartmaps-map-legend-wrap pointer-events-none absolute bottom-3 left-3 z-500">
           <div className="rounded-2xl border border-slate-200 bg-white/90 px-3 py-2 text-xs text-slate-600 shadow-[0_10px_30px_rgba(15,23,42,0.08)] backdrop-blur">
             <span className="inline-flex items-center gap-3">
@@ -944,7 +942,6 @@ export default function SmartMapInner({
             style={{ height: "100%", width: "100%" }}
           >
             <TileLayer
-              key={`smart-map-tiles:${mode}`}
               attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>'
               url={tileLayerUrl}
             />

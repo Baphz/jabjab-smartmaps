@@ -329,17 +329,22 @@
 .home-map-viewport {
   height: clamp(20rem, 49svh, 30rem);
   overflow: hidden;
+  isolation: isolate;
   border: 1px solid var(--home-line);
   border-radius: 1rem;
   background: var(--map-background);
 }
 
-.home-map-viewport > div > div {
-  border-radius: 0;
+html.theme-dark .home-map-viewport {
+  --map-background: #b2c1c3;
+}
+
+.home-map-viewport .leaflet-container {
+  background: var(--map-background);
 }
 
 html.theme-dark .home-map-viewport .leaflet-tile-pane {
-  filter: brightness(1.4) saturate(0.82);
+  filter: brightness(0.86) saturate(0.76);
 }
 
 .home-map-viewport .leaflet-bar {
