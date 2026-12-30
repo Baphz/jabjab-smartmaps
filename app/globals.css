@@ -1039,6 +1039,7 @@ html.theme-dark .ant-table-placeholder > td {
   content: "";
   position: absolute;
   inset: -7px;
+  pointer-events: none;
   border-radius: 9999px;
   border: 2px solid transparent;
   opacity: 0;
@@ -1061,20 +1062,6 @@ html.theme-dark .ant-table-placeholder > td {
 
 .lab-pin:hover {
   transform: scale(1.06);
-}
-
-.lab-pin-selected {
-  transform: scale(1.12);
-}
-
-.lab-pin-selected::before {
-  border-color: color-mix(in srgb, var(--pin-color) 65%, transparent);
-  opacity: 1;
-  transform: scale(0.94);
-}
-
-.lab-pin-selected .lab-pin-photo {
-  border-color: rgba(239, 246, 255, 0.96);
 }
 
 .lab-pin-active::before {
@@ -1137,6 +1124,32 @@ html.theme-dark .ant-table-placeholder > td {
 .lab-pin-muted .lab-pin-photo {
   border-color: rgba(255, 255, 255, 0.88);
   filter: grayscale(1) saturate(0) contrast(1.02);
+}
+
+.lab-pin-selected {
+  transform: scale(1.12);
+  animation: none;
+}
+
+.lab-pin-selected::before {
+  border-color: color-mix(in srgb, var(--pin-color) 72%, transparent);
+  opacity: 1;
+  transform: scale(0.94);
+  animation: labPinPulse 1.9s ease-out infinite;
+}
+
+.lab-pin-selected .lab-pin-photo {
+  border-color: rgba(239, 246, 255, 0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-pin-selected {
+    transition: none;
+  }
+
+  .lab-pin-selected::before {
+    animation: none;
+  }
 }
 
 .lab-pin::after {
