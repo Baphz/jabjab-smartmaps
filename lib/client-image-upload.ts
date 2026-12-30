@@ -1,5 +1,7 @@
 "use client";
 
+import type { ImageFrame, ImageUploadKind, getImageFrameLayout } from "./image-framing";
+
 const MAX_UPLOAD_BYTES = 3.5 * 1024 * 1024;
 const MAX_DIMENSION = 2200;
 const QUALITY_STEPS = [0.9, 0.82, 0.74, 0.66];
@@ -117,5 +119,62 @@ export async function prepareImageForUpload(file: File) {
   return new File([bestBlob], buildOutputName(file, outputType), {
     type: outputType,
   });
+}
+
+export async function renderFramedImage(
+  file: File,
+  image: HTMLImageElement,
+  frame: ImageFrame,
+  layout: ReturnType<typeof getImageFrameLayout>,
+  kind: ImageUploadKind
+) {
+  const scale = Math.min(1, 1 / layout.scale);
+  const canvas = createCanvas(
+    Math.max(1, Math.round(frame.width * scale)),
+    Math.max(1, Math.round(frame.height * scale))
+  );
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Browser tidak dapat memproses bingkai gambar.");
+
+  context.imageSmoothingQuality = "high";
+  context.drawImage(
+    image,
+    layout.left * canvas.width,
+    layout.top * canvas.height,
+    layout.width * canvas.width,
+    layout.height * canvas.height
+  );
+
+  const mimeType = kind === "app-favicon"
+    ? "image/png"
+    : kind === "app-logo" || file.type !== "image/jpeg" || layout.width < 1 || layout.height < 1
+      ? "image/webp"
+      : "image/jpeg";
+  const blob = await canvasToBlob(canvas, mimeType, 0.9);
+  return new File([blob], buildOutputName(file, blob.type), { type: blob.type });
+}
+
+export async function uploadImage(
+  file: File,
+  kind: ImageUploadKind,
+  bucket: "profile" | "article" | "branding" | "organization",
+  labId?: string | null
+) {
+  const formData = new FormData();
+  formData.append("file", await prepareImageForUpload(file));
+  formData.append("kind", kind);
+  formData.append("bucket", bucket);
+  if (labId) formData.append("labId", labId);
+
+  const response = await fetch("/api/uploads/image", { method: "POST", body: formData });
+  const payload = (await response.json()) as {
+    error?: string;
+    fileId?: string;
+    previewUrl?: string;
+  };
+  if (!response.ok || !payload.fileId) {
+    throw new Error(payload.error ?? "Gagal upload gambar.");
+  }
+  return { fileId: payload.fileId, previewUrl: payload.previewUrl };
 }
 

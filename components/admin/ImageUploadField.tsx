@@ -1,35 +1,17 @@
 "use client";
 
-import {
-  DeleteOutlined,
-  LoadingOutlined,
-  UploadOutlined,
-} from "@ant-design/icons";
-import {
-  Button,
-  Empty,
-  Image,
-  Space,
-  Upload,
-  message,
-  type UploadProps,
-} from "antd";
-import { useMemo, useState } from "react";
-import { prepareImageForUpload } from "@/lib/client-image-upload";
+import { DeleteOutlined, EditOutlined, UploadOutlined } from "@ant-design/icons";
+import { Button, Empty, Image, Space, Upload, message } from "antd";
+import { useState } from "react";
+import ImageFrameDialog from "@/components/admin/ImageFrameDialog";
+import { uploadImage } from "@/lib/client-image-upload";
 import { resolveStoredPhotoUrl } from "@/lib/drive-file";
+import { imageFrames, isCircularImageFrame, type ImageUploadKind } from "@/lib/image-framing";
 
 type ImageUploadFieldProps = {
   value?: string;
   onChange?: (value: string) => void;
-  kind:
-    | "lab-photo"
-    | "head1-photo"
-    | "head2-photo"
-    | "article-cover"
-    | "article-inline"
-    | "app-logo"
-    | "app-favicon"
-    | "organization-photo";
+  kind: ImageUploadKind;
   labId?: string | null;
   bucket?: "profile" | "article" | "branding" | "organization";
   title?: string;
@@ -45,71 +27,33 @@ export default function ImageUploadField({
   title = "Upload gambar",
   disabled = false,
 }: ImageUploadFieldProps) {
-  const [isUploading, setIsUploading] = useState(false);
+  const [sourceFile, setSourceFile] = useState<File | null>(null);
+  const [isLoadingSource, setIsLoadingSource] = useState(false);
   const [messageApi, contextHolder] = message.useMessage();
 
-  const normalizedValue = String(value ?? "").trim();
-  const previewUrl = useMemo(
-    () => resolveStoredPhotoUrl(normalizedValue),
-    [normalizedValue]
-  );
+  const previewUrl = resolveStoredPhotoUrl(value);
+  const frame = imageFrames[kind];
+  const circular = isCircularImageFrame(kind);
+  const branding = kind === "app-logo" || kind === "app-favicon";
+  const busy = disabled || isLoadingSource || Boolean(sourceFile);
 
-  const handleUpload: NonNullable<UploadProps["customRequest"]> = async (
-    options
-  ) => {
-    const sourceFile = options.file;
-
-    if (!(sourceFile instanceof Blob)) {
-      const error = new Error("File upload tidak valid.");
-      options.onError?.(error);
-      return;
-    }
-
-    const rawFile =
-      sourceFile instanceof File
-        ? sourceFile
-        : new File([sourceFile], "upload-image", {
-            type: sourceFile.type || "application/octet-stream",
-          });
-
-    setIsUploading(true);
+  async function editCurrentImage() {
+    setIsLoadingSource(true);
     try {
-      const file = await prepareImageForUpload(rawFile);
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("kind", kind);
-      formData.append("bucket", bucket);
-      if (labId) {
-        formData.append("labId", labId);
-      }
+      const response = await fetch(previewUrl);
+      if (!response.ok) throw new Error();
+      const blob = await response.blob();
+      if (!blob.type.startsWith("image/")) throw new Error();
 
-      const res = await fetch("/api/uploads/image", {
-        method: "POST",
-        body: formData,
-      });
-
-      const payload = (await res.json()) as {
-        error?: string;
-        fileId?: string;
-        previewUrl?: string;
-      };
-
-      if (!res.ok || !payload.fileId) {
-        throw new Error(payload.error ?? "Gagal upload gambar.");
-      }
-
-      onChange?.(payload.fileId);
-      messageApi.success("Gambar berhasil disimpan.");
-      options.onSuccess?.(payload);
-    } catch (error) {
-      const text =
-        error instanceof Error ? error.message : "Terjadi kesalahan upload.";
-      messageApi.error(text);
-      options.onError?.(new Error(text));
+      const url = new URL(previewUrl, window.location.href);
+      const name = url.pathname.split("/").pop() || "gambar";
+      setSourceFile(new File([blob], name, { type: blob.type }));
+    } catch {
+      messageApi.error("Gambar tersimpan tidak bisa dibuka. Pilih Ganti Gambar untuk memakai file aslinya.");
     } finally {
-      setIsUploading(false);
+      setIsLoadingSource(false);
     }
-  };
+  }
 
   return (
     <>
@@ -118,24 +62,27 @@ export default function ImageUploadField({
       <Space orientation="vertical" size={12} style={{ width: "100%" }}>
         <div className="rounded-[20px] border border-slate-200 bg-slate-50 p-3">
           {previewUrl ? (
-            <div className="flex flex-col gap-3">
+            <div
+              className="relative mx-auto overflow-hidden"
+              style={{
+                width: "100%",
+                maxWidth: circular ? 180 : branding ? 112 : undefined,
+                aspectRatio: frame ? `${frame.width} / ${frame.height}` : "auto",
+                borderRadius: circular ? "50%" : 16,
+              }}
+            >
               <Image
                 src={previewUrl}
                 alt={title}
-                height={180}
-                style={{
-                  width: "100%",
-                  objectFit: "cover",
-                  borderRadius: 16,
-                }}
+                width="100%"
+                height={frame ? "100%" : "auto"}
+                wrapperStyle={frame ? { display: "block", height: "100%" } : undefined}
+                style={{ objectFit: branding ? "contain" : "cover" }}
               />
             </div>
           ) : (
             <div className="smartmaps-empty-panel py-4">
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description="Belum ada gambar"
-              />
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Belum ada gambar" />
             </div>
           )}
         </div>
@@ -144,30 +91,54 @@ export default function ImageUploadField({
           <Upload
             accept="image/*"
             showUploadList={false}
-            customRequest={handleUpload}
-            disabled={disabled || isUploading}
+            beforeUpload={(file) => {
+              setSourceFile(file);
+              return Upload.LIST_IGNORE;
+            }}
+            disabled={busy}
           >
-            <Button
-              icon={isUploading ? <LoadingOutlined /> : <UploadOutlined />}
-              loading={isUploading}
-              disabled={disabled}
-            >
-              {normalizedValue ? "Ganti Gambar" : "Upload Gambar"}
+            <Button icon={<UploadOutlined />} disabled={busy}>
+              {previewUrl ? "Ganti Gambar" : "Upload Gambar"}
             </Button>
           </Upload>
 
-          {normalizedValue ? (
-            <Button
-              icon={<DeleteOutlined />}
-              danger
-              onClick={() => onChange?.("")}
-              disabled={disabled || isUploading}
-            >
-              Kosongkan
-            </Button>
+          {previewUrl ? (
+            <>
+              <Button
+                icon={<EditOutlined />}
+                onClick={() => void editCurrentImage()}
+                disabled={busy}
+                loading={isLoadingSource}
+              >
+                Atur Bingkai
+              </Button>
+              <Button
+                icon={<DeleteOutlined />}
+                danger
+                onClick={() => onChange?.("")}
+                disabled={busy}
+              >
+                Kosongkan
+              </Button>
+            </>
           ) : null}
         </Space>
       </Space>
+
+      {sourceFile ? (
+        <ImageFrameDialog
+          file={sourceFile}
+          kind={kind}
+          title={title}
+          onCancel={() => setSourceFile(null)}
+          onConfirm={async (file) => {
+            const { fileId } = await uploadImage(file, kind, bucket, labId);
+            onChange?.(fileId);
+            setSourceFile(null);
+            messageApi.success("Gambar berhasil diunggah.");
+          }}
+        />
+      ) : null}
     </>
   );
 }

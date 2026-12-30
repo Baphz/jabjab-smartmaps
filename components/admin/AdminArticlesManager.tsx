@@ -94,14 +94,14 @@ function ArticleThumbnail({
 
   if (!resolved) {
     return (
-      <div className="flex h-[64px] w-[88px] items-center justify-center rounded-[14px] border border-slate-200 bg-slate-50 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+      <div className="flex aspect-video w-[88px] items-center justify-center rounded-[14px] border border-slate-200 bg-slate-50 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
         Artikel
       </div>
     );
   }
 
   return (
-    <div className="relative h-[64px] w-[88px] overflow-hidden rounded-[14px] border border-slate-200">
+    <div className="relative aspect-video w-[88px] overflow-hidden rounded-[14px] border border-slate-200">
       <Image src={resolved} alt={title} fill sizes="88px" className="object-cover" unoptimized />
     </div>
   );

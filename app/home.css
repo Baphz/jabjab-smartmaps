@@ -486,7 +486,7 @@ html.theme-dark .home-map-viewport .leaflet-tile-pane {
 }
 
 .home-article-cover {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 0.65rem;
   background: var(--home-tint);

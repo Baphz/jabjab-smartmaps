@@ -443,10 +443,10 @@ export default function AdminEventsManager({
     setSelectedVillage(
       event.villageId && event.villageName ? { id: event.villageId, nama: event.villageName } : null
     );
-    setProvinceSearch(event.provinceName ?? "");
-    setCitySearch(event.cityName ?? "");
-    setDistrictSearch(event.districtName ?? "");
-    setVillageSearch(event.villageName ?? "");
+    setProvinceSearch("");
+    setCitySearch("");
+    setDistrictSearch("");
+    setVillageSearch("");
 
     form.setFieldsValue({
       labId: event.labId ?? undefined,
@@ -825,7 +825,7 @@ export default function AdminEventsManager({
                 onSelect={(_value, option) => {
                   const item = (option as { item: ProvinceOption }).item;
                   setSelectedProvince(item);
-                  setProvinceSearch(item.nama);
+                  setProvinceSearch("");
                   setSelectedCity(null);
                   setSelectedDistrict(null);
                   setSelectedVillage(null);
@@ -864,7 +864,7 @@ export default function AdminEventsManager({
                 onSelect={(_value, option) => {
                   const item = (option as { item: CityOption }).item;
                   setSelectedCity(item);
-                  setCitySearch(item.namaTampil);
+                  setCitySearch("");
                   setSelectedDistrict(null);
                   setSelectedVillage(null);
                   form.setFieldsValue({ villageType: undefined });
@@ -899,7 +899,7 @@ export default function AdminEventsManager({
                 onSelect={(_value, option) => {
                   const item = (option as { item: DistrictOption }).item;
                   setSelectedDistrict(item);
-                  setDistrictSearch(item.nama);
+                  setDistrictSearch("");
                   setSelectedVillage(null);
                   form.setFieldsValue({ villageType: undefined });
                   setVillageSearch("");
@@ -948,7 +948,7 @@ export default function AdminEventsManager({
                   onSelect={(_value, option) => {
                     const item = (option as { item: VillageOption }).item;
                     setSelectedVillage(item);
-                    setVillageSearch(item.nama);
+                    setVillageSearch("");
                   }}
                   options={mergeOption(selectedVillage, villageOptions).map((item) => ({
                     value: item.id,

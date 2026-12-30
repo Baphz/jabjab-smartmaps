@@ -1,125 +1,85 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFile, writeFile } from "node:fs/promises";
 
-const BASE_URL = "https://emsifa.github.io/api-wilayah-indonesia/api";
-const TARGET_PROVINCE_IDS = new Set(["31", "32", "36"]);
-const FETCH_TIMEOUT_MS = 15000;
-const REGENCY_CONCURRENCY = 8;
-const DISTRICT_CONCURRENCY = 16;
+const SOURCE = "https://github.com/prodhokter/dataset-wilayah-indonesia/tree/6c3b0fab94d4600cf33a428753d8df5cbe592b75/clean";
+const CSV_BASE = SOURCE.replace("github.com", "raw.githubusercontent.com").replace("/tree/", "/");
+const legacyPath = new URL("../data/wilayah-snapshot.json", import.meta.url);
+const outputPath = new URL("../data/wilayah-nasional.json", import.meta.url);
 
-async function fetchJson(pathname) {
-  const response = await fetch(`${BASE_URL}${pathname}`, {
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    headers: {
-      Accept: "application/json",
-    },
+async function fetchRows(level) {
+  const response = await fetch(`${CSV_BASE}/${level}.csv`, {
+    signal: AbortSignal.timeout(120_000),
   });
-
   if (!response.ok) {
-    throw new Error(`Gagal mengambil ${pathname}: ${response.status}`);
+    throw new Error(`Gagal mengambil data ${level}: HTTP ${response.status}`);
   }
 
-  const payload = await response.json();
-  return Array.isArray(payload) ? payload : [];
+  const [, ...lines] = (await response.text()).trimEnd().split(/\r?\n/);
+  return lines.map((line) => {
+    const match = line.match(/^(\d+),(?:(\d+),)?(.+)$/);
+    if (!match) throw new Error(`Data ${level} tidak valid: ${line}`);
+
+    const [, id, parentId, name] = match;
+    return {
+      id,
+      parentId,
+      name: name.startsWith('"') ? name.slice(1, -1).replaceAll('""', '"') : name,
+    };
+  });
 }
 
-function toRow(item, extra = {}) {
-  return {
-    ...extra,
-    id: String(item.id),
-    name: String(item.name),
-  };
+function formatCode(id) {
+  const administrativeCode = id.slice(0, 6).match(/../g).join(".");
+  return id.length > 6 ? `${administrativeCode}.${id.slice(6)}` : administrativeCode;
 }
 
-async function mapWithConcurrency(items, limit, mapper) {
-  const results = new Array(items.length);
-  let index = 0;
+function groupByParent(rows, parentIds) {
+  const groups = new Map();
+  for (const { id, parentId, name } of rows) {
+    if (!parentIds.has(parentId)) continue;
 
-  async function worker() {
-    while (index < items.length) {
-      const currentIndex = index;
-      index += 1;
-      results[currentIndex] = await mapper(items[currentIndex], currentIndex);
-    }
+    const parentCode = formatCode(parentId);
+    const row = `${formatCode(id)},${name}`;
+    const group = groups.get(parentCode) ?? [];
+    group.push(row);
+    groups.set(parentCode, group);
   }
 
-  await Promise.all(
-    Array.from({ length: Math.min(limit, items.length) }, () => worker())
-  );
-
-  return results;
-}
-
-async function main() {
-  const provinces = (await fetchJson("/provinces.json"))
-    .filter((item) => TARGET_PROVINCE_IDS.has(String(item.id)))
-    .map((item) => toRow(item))
-    .sort((left, right) => left.name.localeCompare(right.name, "id"));
-
-  const regencies = [];
-  const districts = [];
-  const villages = [];
-
-  const provinceRegenciesGroups = await mapWithConcurrency(
-    provinces,
-    REGENCY_CONCURRENCY,
-    async (province) =>
-      (await fetchJson(`/regencies/${province.id}.json`))
-        .map((item) => toRow(item, { provinceId: province.id }))
-        .sort((left, right) => left.name.localeCompare(right.name, "id"))
-  );
-
-  for (const provinceRegencies of provinceRegenciesGroups) {
-    regencies.push(...provinceRegencies);
-  }
-
-  const regencyDistrictGroups = await mapWithConcurrency(
-    regencies,
-    REGENCY_CONCURRENCY,
-    async (regency) =>
-      (await fetchJson(`/districts/${regency.id}.json`))
-        .map((item) => toRow(item, { regencyId: regency.id }))
-        .sort((left, right) => left.name.localeCompare(right.name, "id"))
-  );
-
-  for (const regencyDistricts of regencyDistrictGroups) {
-    districts.push(...regencyDistricts);
-  }
-
-  const districtVillageGroups = await mapWithConcurrency(
-    districts,
-    DISTRICT_CONCURRENCY,
-    async (district) =>
-      (await fetchJson(`/villages/${district.id}.json`))
-        .map((item) => toRow(item, { districtId: district.id }))
-        .sort((left, right) => left.name.localeCompare(right.name, "id"))
-  );
-
-  for (const districtVillages of districtVillageGroups) {
-    villages.push(...districtVillages);
-  }
-
-  const snapshot = {
-    generatedAt: new Date().toISOString(),
-    source: BASE_URL,
-    provinces,
-    regencies,
-    districts,
-    villages,
-  };
-
-  const cwd = path.dirname(fileURLToPath(import.meta.url));
-  const outputPath = path.resolve(cwd, "../data/wilayah-snapshot.json");
-  await mkdir(path.dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
-
-  console.log(
-    `Wilayah snapshot tersimpan: ${provinces.length} provinsi, ${regencies.length} kab/kota, ${districts.length} kecamatan, ${villages.length} kelurahan/desa`
+  return Object.fromEntries(
+    Array.from(groups, ([parentCode, group]) => [parentCode, group.join("\n")])
   );
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+const legacy = JSON.parse(await readFile(legacyPath, "utf8"));
+const legacyProvinceIds = new Set(legacy.provinces.map(({ id }) => id));
+const [provinces, regencies, districts, villages] = await Promise.all(
+  ["provinces", "regencies", "districts", "villages"].map(fetchRows)
+);
+
+const additionalProvinces = provinces.filter(({ id }) => !legacyProvinceIds.has(id));
+const provinceIds = new Set(additionalProvinces.map(({ id }) => id));
+const regencyIds = new Set(
+  regencies.filter(({ parentId }) => provinceIds.has(parentId)).map(({ id }) => id)
+);
+const districtIds = new Set(
+  districts.filter(({ parentId }) => regencyIds.has(parentId)).map(({ id }) => id)
+);
+
+const snapshot = {
+  source: SOURCE,
+  provinces: additionalProvinces.map(({ id, name }) => ({ id, name })),
+  regencies: groupByParent(regencies, provinceIds),
+  districts: groupByParent(districts, regencyIds),
+  villages: groupByParent(villages, districtIds),
+};
+
+if (
+  snapshot.provinces.length + legacy.provinces.length !== 38 ||
+  Object.keys(snapshot.regencies).length !== provinceIds.size ||
+  Object.keys(snapshot.districts).length !== regencyIds.size ||
+  Object.keys(snapshot.villages).length !== districtIds.size
+) {
+  throw new Error("Referensi wilayah nasional tidak lengkap.");
+}
+
+await writeFile(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`);
+console.log(`Wilayah snapshot tersimpan: ${snapshot.provinces.length + legacy.provinces.length} provinsi.`);

@@ -11,6 +11,7 @@ import {
   type LabVillageTypeValue,
 } from "./lab-address.ts";
 import wilayahSnapshot from "../data/wilayah-snapshot.json";
+import wilayahNasional from "../data/wilayah-nasional.json";
 
 type WilayahFetchItem = Record<string, string>;
 
@@ -157,13 +158,28 @@ function cloneWilayahRows<T extends WilayahFetchItem | WilayahSnapshotRelationRo
   return rows.map((item) => ({ ...item }));
 }
 
+function getAdditionalWilayahRows(
+  groups: Record<string, string>,
+  parentField: string,
+  parentId: string
+): WilayahFetchItem[] | null {
+  const group = Object.hasOwn(groups, parentId) ? groups[parentId] : null;
+  if (!group) return null;
+
+  return group.split("\n").map((row) => {
+    const separator = row.indexOf(",");
+    return {
+      id: row.slice(0, separator),
+      name: row.slice(separator + 1),
+      [parentField]: parentId,
+    };
+  });
+}
+
 function getLocalWilayahList(path: string): WilayahFetchItem[] | null {
   if (path === "/provinces.json") {
     return cloneWilayahRows(
-      localWilayahSnapshot.provinces.map((item) => ({
-        id: String(item.id),
-        name: String(item.name),
-      }))
+      [...localWilayahSnapshot.provinces, ...wilayahNasional.provinces]
     );
   }
 
@@ -173,7 +189,7 @@ function getLocalWilayahList(path: string): WilayahFetchItem[] | null {
     if (localProvinceIds.has(provinceId)) {
       return cloneWilayahRows(localRegenciesByProvinceId.get(provinceId) ?? []);
     }
-    return null;
+    return getAdditionalWilayahRows(wilayahNasional.regencies, "province_id", provinceId);
   }
 
   const districtMatch = path.match(/^\/districts\/([^/]+)\.json$/);
@@ -182,7 +198,7 @@ function getLocalWilayahList(path: string): WilayahFetchItem[] | null {
     if (localRegencyIds.has(regencyId)) {
       return cloneWilayahRows(localDistrictsByRegencyId.get(regencyId) ?? []);
     }
-    return null;
+    return getAdditionalWilayahRows(wilayahNasional.districts, "regency_id", regencyId);
   }
 
   const villageMatch = path.match(/^\/villages\/([^/]+)\.json$/);
@@ -191,7 +207,7 @@ function getLocalWilayahList(path: string): WilayahFetchItem[] | null {
     if (localDistrictIds.has(districtId)) {
       return cloneWilayahRows(localVillagesByDistrictId.get(districtId) ?? []);
     }
-    return null;
+    return getAdditionalWilayahRows(wilayahNasional.villages, "district_id", districtId);
   }
 
   return null;
@@ -409,7 +425,7 @@ export async function fetchProvinceOptions(search = "") {
         ? normalizeSearchValue(item.displayName).includes(normalizedSearch)
         : true
     )
-    .slice(0, 20);
+    .sort((left, right) => left.displayName.localeCompare(right.displayName, "id"));
 }
 
 export async function fetchRegencyOptions(provinceId: string, search = "") {
@@ -431,8 +447,7 @@ export async function fetchRegencyOptions(provinceId: string, search = "") {
       normalizedSearch
         ? normalizeSearchValue(item.displayName).includes(normalizedSearch)
         : true
-    )
-    .slice(0, 50);
+    );
 }
 
 export async function fetchDistrictOptions(regencyId: string, search = "") {
@@ -450,8 +465,7 @@ export async function fetchDistrictOptions(regencyId: string, search = "") {
       normalizedSearch
         ? normalizeSearchValue(item.displayName).includes(normalizedSearch)
         : true
-    )
-    .slice(0, 50);
+    );
 }
 
 export async function fetchVillageOptions(districtId: string, search = "") {

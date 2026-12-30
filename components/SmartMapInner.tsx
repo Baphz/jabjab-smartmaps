@@ -325,12 +325,14 @@ function PhotoFrame({
   alt,
   width,
   height,
+  aspectRatio,
   rounded = 18,
 }: {
   src: string;
   alt: string;
   width: number | string;
-  height: number | string;
+  height?: number | string;
+  aspectRatio?: string;
   rounded?: number;
 }) {
   if (!src) {
@@ -340,6 +342,7 @@ function PhotoFrame({
         style={{
           width,
           height,
+          aspectRatio,
           borderRadius: rounded,
         }}
       >
@@ -355,6 +358,7 @@ function PhotoFrame({
         position: "relative",
         width,
         height,
+        aspectRatio,
         overflow: "hidden",
         borderRadius: rounded,
       }}
@@ -715,7 +719,7 @@ export default function SmartMapInner({
           src={resolvePhotoUrl(selectedLab.labPhotoUrl)}
           alt={selectedLab.name}
           width="100%"
-          height={240}
+          aspectRatio="4 / 3"
           rounded={18}
         />
       </DetailSection>

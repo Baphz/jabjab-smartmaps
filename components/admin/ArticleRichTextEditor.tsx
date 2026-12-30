@@ -33,9 +33,10 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Button, Input, Modal, Select, Spin, message } from "antd";
 import { useEffect, useRef, useState } from "react";
+import ImageFrameDialog from "@/components/admin/ImageFrameDialog";
 import { type CalloutVariant, TipTapCallout } from "@/components/admin/tiptap-callout";
 import { TipTapPdfEmbed } from "@/components/admin/tiptap-pdf-embed";
-import { prepareImageForUpload } from "@/lib/client-image-upload";
+import { uploadImage } from "@/lib/client-image-upload";
 import { resolveStoredPhotoUrl } from "@/lib/drive-file";
 
 type ArticleRichTextEditorProps = {
@@ -149,7 +150,7 @@ export default function ArticleRichTextEditor({
   const pdfUploadModeRef = useRef<"insert" | "replace">("insert");
   const selectedImagePosRef = useRef<number | null>(null);
   const selectedPdfPosRef = useRef<number | null>(null);
-  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [isUploadingPdf, setIsUploadingPdf] = useState(false);
   const [isImageSelected, setIsImageSelected] = useState(false);
   const [isPdfSelected, setIsPdfSelected] = useState(false);
@@ -305,62 +306,14 @@ export default function ArticleRichTextEditor({
   }
 
   async function handleImageUpload(file: File) {
-    if (disabled || isUploadingImage) {
-      return;
+    if (disabled || !editor || editor.isDestroyed) {
+      throw new Error("Editor artikel belum siap.");
     }
 
-    setIsUploadingImage(true);
-
-    try {
-      const preparedFile = await prepareImageForUpload(file);
-      const formData = new FormData();
-      formData.append("file", preparedFile);
-      formData.append("kind", "article-inline");
-      formData.append("bucket", "article");
-
-      if (uploadLabId) {
-        formData.append("labId", uploadLabId);
-      }
-
-      const res = await fetch("/api/uploads/image", {
-        method: "POST",
-        body: formData,
-      });
-
-      const payload = (await res.json()) as {
-        error?: string;
-        fileId?: string;
-        previewUrl?: string;
-      };
-
-      if (!res.ok || !payload.fileId) {
-        throw new Error(payload.error ?? "Gagal upload gambar artikel.");
-      }
-
-      if (!editor) {
-        throw new Error("Editor belum siap.");
-      }
-
-      editor
-        .chain()
-        .focus()
-        .setImage({
-          src: payload.previewUrl ?? payload.fileId,
-          alt: preparedFile.name,
-        })
-        .run();
-      messageApi.success("Gambar berhasil dimasukkan ke artikel.");
-    } catch (error) {
-      const detail =
-        error instanceof Error ? error.message : "Terjadi kesalahan upload gambar.";
-      messageApi.error(detail);
-    } finally {
-      setIsUploadingImage(false);
-
-      if (imageInputRef.current) {
-        imageInputRef.current.value = "";
-      }
-    }
+    const { fileId, previewUrl } = await uploadImage(file, "article-inline", "article", uploadLabId);
+    editor.chain().focus().setImage({ src: previewUrl ?? fileId, alt: file.name }).run();
+    setImageFile(null);
+    messageApi.success("Gambar berhasil dimasukkan ke artikel.");
   }
 
   async function handlePdfUpload(file: File) {
@@ -713,16 +666,24 @@ export default function ArticleRichTextEditor({
     <>
       {contextHolder}
 
+      {imageFile ? (
+        <ImageFrameDialog
+          file={imageFile}
+          kind="article-inline"
+          title="Gambar artikel"
+          onCancel={() => setImageFile(null)}
+          onConfirm={handleImageUpload}
+        />
+      ) : null}
       <input
         ref={imageInputRef}
         type="file"
         accept="image/*"
         className="hidden"
         onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) {
-            void handleImageUpload(file);
-          }
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          if (file && !disabled) setImageFile(file);
         }}
       />
       <input
@@ -884,7 +845,7 @@ export default function ArticleRichTextEditor({
           />
           <ToolbarButton
             title="Upload gambar"
-            disabled={disabled || isUploadingImage}
+            disabled={disabled || Boolean(imageFile)}
             onClick={() => imageInputRef.current?.click()}
             icon={<PictureOutlined />}
           />
