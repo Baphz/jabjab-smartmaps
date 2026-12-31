@@ -22,11 +22,11 @@ type Chart = {
 };
 
 const directions = [
-  { label: "Geser ke kiri", x: -1, y: 0, Icon: ArrowLeftOutlined },
-  { label: "Geser ke kanan", x: 1, y: 0, Icon: ArrowRightOutlined },
-  { label: "Geser ke atas", x: 0, y: -1, Icon: ArrowUpOutlined },
-  { label: "Geser ke bawah", x: 0, y: 1, Icon: ArrowDownOutlined },
-];
+  { key: "left", label: "Geser ke kiri", x: -1, y: 0, Icon: ArrowLeftOutlined },
+  { key: "right", label: "Geser ke kanan", x: 1, y: 0, Icon: ArrowRightOutlined },
+  { key: "up", label: "Geser ke atas", x: 0, y: -1, Icon: ArrowUpOutlined },
+  { key: "down", label: "Geser ke bawah", x: 0, y: 1, Icon: ArrowDownOutlined },
+] as const;
 
 const minimumZoom = 40;
 const maximumZoom = 150;
@@ -37,17 +37,20 @@ function ChartViewport({ chart }: { chart: Chart }) {
   const zoomAnchor = useRef<{ x: number; y: number } | null>(null);
   const drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
   const [zoom, setZoom] = useState(100);
-  const [scroll, setScroll] = useState({ x: 0, y: 0, maxX: 0, maxY: 0 });
+  const [canScroll, setCanScroll] = useState({ left: false, right: false, up: false, down: false });
 
   const updateScroll = useCallback(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
-    setScroll({
-      x: viewport.scrollLeft,
-      y: viewport.scrollTop,
-      maxX: viewport.scrollWidth - viewport.clientWidth,
-      maxY: viewport.scrollHeight - viewport.clientHeight,
-    });
+    const left = viewport.scrollLeft > 1;
+    const right = viewport.scrollWidth - viewport.clientWidth - viewport.scrollLeft > 1;
+    const up = viewport.scrollTop > 1;
+    const down = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop > 1;
+    setCanScroll((current) => (
+      left === current.left && right === current.right && up === current.up && down === current.down
+        ? current
+        : { left, right, up, down }
+    ));
   }, []);
 
   const goTo = useCallback((targetId: string, overview = false) => {
@@ -155,17 +158,13 @@ function ChartViewport({ chart }: { chart: Chart }) {
         </div>
         <div className="liquid-glass organization-toolbar-group" role="group" aria-label="Geser posisi bagan">
           <span>Geser</span>
-          {directions.map(({ label, x, y, Icon }) => {
-            const unavailable = (x < 0 && scroll.x <= 1) || (x > 0 && scroll.x >= scroll.maxX - 1)
-              || (y < 0 && scroll.y <= 1) || (y > 0 && scroll.y >= scroll.maxY - 1);
-            return (
-              <button className="liquid-glass glass-button" key={label} type="button" aria-label={label} title={label} disabled={unavailable}
+          {directions.map(({ key, label, x, y, Icon }) => (
+              <button className="liquid-glass glass-button" key={key} type="button" aria-label={label} title={label} disabled={!canScroll[key]}
                 onClick={() => {
                   const viewport = viewportRef.current;
                   if (viewport) viewport.scrollBy(x * viewport.clientWidth * 0.62, y * viewport.clientHeight * 0.62);
                 }}><Icon /></button>
-            );
-          })}
+          ))}
         </div>
         <button className="liquid-glass glass-button organization-overview" type="button" aria-label="Kembali ke awal bagan"
           title="Kembali ke awal bagan" onClick={() => goTo(chart.overviewId, true)}>
@@ -202,7 +201,7 @@ function ChartViewport({ chart }: { chart: Chart }) {
         onPointerCancel={endDrag}
         onLostPointerCapture={endDrag}
       >
-        <div className="organization-canvas" ref={canvasRef} style={{ zoom: zoom / 100 }}>
+        <div className="organization-canvas" ref={canvasRef} style={zoom === 100 ? undefined : { zoom: zoom / 100 }}>
           {chart.content}
         </div>
       </div>

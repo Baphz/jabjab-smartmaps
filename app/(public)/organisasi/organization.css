@@ -245,6 +245,11 @@
   overflow-wrap: anywhere;
 }
 
+.public-glass-page .organization-chart .organization-card {
+  --glass-fill: var(--surface);
+  backdrop-filter: none;
+}
+
 .organization-card-person {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -388,6 +393,10 @@
 }
 
 .organization-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   border-radius: inherit;
   object-fit: cover;
 }

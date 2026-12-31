@@ -1,12 +1,12 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, ArrowRightOutlined } from "@ant-design/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ArticleContent from "@/components/article/ArticleContent";
 import ArticleOriginMeta from "@/components/article/ArticleOriginMeta";
+import ArticleOutline from "@/components/article/ArticleOutline";
 import ArticleSharePanel from "@/components/article/ArticleSharePanel";
-import PublicationCard from "@/components/article/PublicationCard";
 import PublicationCover from "@/components/article/PublicationCover";
 import { formatDateKey, formatMediumDate } from "@/lib/activity-calendar";
 import { getAppBranding } from "@/lib/app-branding";
@@ -52,6 +52,7 @@ async function getRelatedArticles(article: NonNullable<Awaited<ReturnType<typeof
     isPublished: true,
     id: { not: article.id },
   } as const;
+  const select = { id: true, slug: true, title: true, publishedAt: true } as const;
 
   const preferredOrConditions: Array<Record<string, unknown>> = [];
 
@@ -72,12 +73,11 @@ async function getRelatedArticles(article: NonNullable<Awaited<ReturnType<typeof
   }
 
   const preferred = await prisma.article.findMany({
-    omit: { contentHtml: true },
+    select,
     where: {
       ...baseWhere,
       ...(preferredOrConditions.length > 0 ? { OR: preferredOrConditions } : {}),
     },
-    include: articleInclude,
     orderBy: [{ publishedAt: "desc" }, { title: "asc" }],
     take: 3,
   });
@@ -88,12 +88,11 @@ async function getRelatedArticles(article: NonNullable<Awaited<ReturnType<typeof
 
   const preferredIds = preferred.map((item) => item.id);
   const fallback = await prisma.article.findMany({
-    omit: { contentHtml: true },
+    select,
     where: {
       ...baseWhere,
       ...(preferredIds.length > 0 ? { id: { notIn: [article.id, ...preferredIds] } } : {}),
     },
-    include: articleInclude,
     orderBy: [{ publishedAt: "desc" }, { title: "asc" }],
     take: 3 - preferred.length,
   });
@@ -179,40 +178,59 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   const date = formatDateKey(article.publishedAt);
   const articleUrl = `${getConfiguredAppBaseUrl()}/artikel/${article.slug}`;
 
+  const contentId = "publication-content";
+
   return (
     <main className="publication-shell publication-detail-shell">
       <nav className="publication-reader-nav" aria-label="Navigasi artikel">
-        <Link href="/artikel" className="liquid-glass glass-button publication-back">
+        <Link href="/artikel" className="publication-back">
           <ArrowLeftOutlined aria-hidden /> Semua artikel
         </Link>
       </nav>
 
-      <article className="liquid-glass publication-reader" aria-labelledby="publication-title">
+      <article className="publication-reader" aria-labelledby="publication-title">
         <header className="publication-reader-header">
-          <div className="publication-reader-meta">
-            <ArticleOriginMeta isGlobal={article.isGlobal} labName={article.lab?.name} mode="full" {...article.lab} />
-            <time dateTime={date}>{formatMediumDate(date)}</time>
-          </div>
           <h1 id="publication-title">{article.title}</h1>
           {article.excerpt?.trim() ? <p className="publication-deck">{article.excerpt}</p> : null}
-          <ArticleSharePanel url={articleUrl} title={article.title} summary={article.excerpt} />
+          <div className="publication-byline">
+            <div className="publication-reader-meta">
+              <ArticleOriginMeta isGlobal={article.isGlobal} labName={article.lab?.name} mode="full" {...article.lab} />
+              <time dateTime={date}>{formatMediumDate(date)}</time>
+            </div>
+            <ArticleSharePanel url={articleUrl} title={article.title} summary={article.excerpt} />
+          </div>
         </header>
 
-        {cover ? <PublicationCover src={cover} sizes="(min-width: 840px) 720px, 100vw" variant="reader" alt={article.title} /> : null}
+        <div className="publication-reader-columns">
+          <ArticleOutline key={article.slug} contentId={contentId} />
 
-        <div className="publication-prose">
-          <ArticleContent html={article.contentHtml} />
+          <div className="publication-story">
+            {cover ? <PublicationCover src={cover} sizes="(min-width: 1024px) 800px, 100vw" variant="reader" alt={article.title} /> : null}
+            <div id={contentId} className="publication-prose">
+              <ArticleContent html={article.contentHtml} />
+            </div>
+          </div>
+
+          {relatedArticles.length > 0 ? (
+            <aside className="publication-related publication-reader-rail" aria-labelledby="related-publications-heading">
+              <h2 id="related-publications-heading">Artikel terkait</h2>
+              <ul>
+                {relatedArticles.map((item) => {
+                  const publishedDate = formatDateKey(item.publishedAt);
+                  return (
+                    <li key={item.id}>
+                      <time dateTime={publishedDate}>{formatMediumDate(publishedDate)}</time>
+                      <Link href={`/artikel/${item.slug}`}>
+                        {item.title} <ArrowRightOutlined aria-hidden />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </aside>
+          ) : null}
         </div>
       </article>
-
-      {relatedArticles.length > 0 ? (
-        <section className="publication-section" aria-labelledby="related-publications-heading">
-          <h2 id="related-publications-heading">Artikel terkait</h2>
-          <div className="publication-grid">
-            {relatedArticles.map((item) => <PublicationCard key={item.id} article={item} />)}
-          </div>
-        </section>
-      ) : null}
     </main>
   );
 }

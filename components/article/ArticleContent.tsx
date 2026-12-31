@@ -165,10 +165,27 @@ function wrapConsecutiveImagesInGallery(html: string) {
   );
 }
 
+function wrapArticleTables(html: string) {
+  let depth = 0;
+
+  return html.replace(/<\/?table\b[^>]*>/gi, (tag) => {
+    if (tag.startsWith("</")) {
+      if (!depth) return tag;
+      depth -= 1;
+      return depth === 0 ? `${tag}</div>` : tag;
+    }
+
+    depth += 1;
+    return depth === 1
+      ? `<div class="publication-table-scroll" role="region" aria-label="Tabel artikel" tabindex="0">${tag}`
+      : tag;
+  });
+}
+
 export default function ArticleContent({ html }: ArticleContentProps) {
-  const normalizedHtml = renderPdfEmbeds(
+  const normalizedHtml = wrapArticleTables(renderPdfEmbeds(
     wrapConsecutiveImagesInGallery(linkifyPlainUrls(resolveInlineImageSources(html)))
-  ).replace(/<input type="checkbox"(?=\s|>)/gi, '<input type="checkbox" disabled');
+  )).replace(/<input type="checkbox"(?=\s|>)/gi, '<input type="checkbox" disabled');
 
   return (
     <div

@@ -2,7 +2,9 @@ import { CalendarOutlined, EnvironmentOutlined } from "@ant-design/icons";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { getAppBranding } from "@/lib/app-branding";
+import { resolveStoredPhotoUrl } from "@/lib/drive-file";
 import { buildOrganizationTree, layoutOrganizationBranch, type OrganizationTreeNode } from "@/lib/organization";
+import { canOptimizeOrganizationPhoto } from "@/lib/organization-photo";
 import { getPublishedOrganization } from "@/lib/organization-server";
 import OrganizationChartViewport from "./OrganizationChartViewport";
 import "./organization.css";
@@ -21,14 +23,29 @@ function initials(name: string) {
   return usableWords.slice(0, 2).map((word) => word[0]).join("").toUpperCase() || "–";
 }
 
-function OrganizationPortrait({ node }: { node: OrganizationTreeNode }) {
+function OrganizationPortrait({ node, compact = false, eager = false }: {
+  node: OrganizationTreeNode;
+  compact?: boolean;
+  eager?: boolean;
+}) {
   if (!node.name && !node.photoUrl) return null;
+  const source = resolveStoredPhotoUrl(node.photoUrl);
+  const size = compact ? 32 : 64;
 
   return (
     <div className="organization-avatar" aria-hidden>
       <span>{initials(node.name)}</span>
-      {node.photoUrl ? (
-        <Image src={node.photoUrl} alt="" fill sizes="66px" unoptimized draggable={false} />
+      {source ? (
+        <Image
+          src={source}
+          alt=""
+          width={size}
+          height={size}
+          unoptimized={!canOptimizeOrganizationPhoto(source)}
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : undefined}
+          draggable={false}
+        />
       ) : null}
     </div>
   );
@@ -40,12 +57,14 @@ function OrganizationBranch({
   tier = 0,
   hideRoot = false,
   memberStacks,
+  firstPortraitId,
 }: {
   node: BranchLayout["root"];
   origin: number;
   tier?: number;
   hideRoot?: boolean;
   memberStacks?: MemberStacks;
+  firstPortraitId?: string;
 }) {
   const column = origin + node.column;
   const row = (cardRowSpan + 1) * tier + 1;
@@ -61,7 +80,7 @@ function OrganizationBranch({
           <ul>
             {members.map((member) => (
               <li className="organization-member" id={entryId(member.id)} key={member.id}>
-                <OrganizationPortrait node={member} />
+                <OrganizationPortrait node={member} compact />
                 <div>
                   <div className="organization-name">{member.name || member.role}</div>
                   {member.affiliation ? <div className="organization-affiliation">{member.affiliation}</div> : null}
@@ -81,7 +100,7 @@ function OrganizationBranch({
             tier === 0 ? <h3>{node.role}</h3> : <h4>{node.role}</h4>
           ) : (
             <>
-              <OrganizationPortrait node={node} />
+              <OrganizationPortrait node={node} eager={node.id === firstPortraitId} />
               <div className="organization-role">{node.role}</div>
               {node.name ? <div className="organization-name">{node.name}</div> : null}
               {node.affiliation ? <div className="organization-affiliation">{node.affiliation}</div> : null}
@@ -101,7 +120,8 @@ function OrganizationBranch({
           />
           <ul className="organization-children" role="list">
             {node.children.map((child) => (
-              <OrganizationBranch key={child.id} node={child} origin={column} tier={tier + 1} memberStacks={memberStacks} />
+              <OrganizationBranch key={child.id} node={child} origin={column} tier={tier + 1}
+                memberStacks={memberStacks} firstPortraitId={firstPortraitId} />
             ))}
           </ul>
         </>
@@ -124,10 +144,14 @@ function OrganizationTree({
   memberStacks?: MemberStacks;
 }) {
   const radius = getRadius(layout);
+  const firstPortrait = hideRoot ? undefined : [layout.root, ...layout.root.children]
+    .filter((node) => node.kind === "person" && node.photoUrl)
+    .sort((a, b) => Math.abs(a.column) - Math.abs(b.column))[0];
   return (
     <ul className="organization-tree" role="list"
       style={{ gridTemplateColumns: `repeat(${2 * radius}, var(--organization-column))` }}>
-      <OrganizationBranch node={layout.root} origin={radius} hideRoot={hideRoot} memberStacks={memberStacks} />
+      <OrganizationBranch node={layout.root} origin={radius} hideRoot={hideRoot}
+        memberStacks={memberStacks} firstPortraitId={firstPortrait?.id} />
     </ul>
   );
 }
