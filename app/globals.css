@@ -3118,22 +3118,6 @@ html.theme-dark .smartmaps-article-meta-icon {
     grid-template-columns: 1fr 1fr;
   }
 
-  .smartmaps-map-legend-wrap {
-    left: 10px !important;
-    right: 72px !important;
-    bottom: 10px !important;
-  }
-
-  .smartmaps-map-legend-wrap > div {
-    padding: 7px 10px !important;
-    font-size: 11px !important;
-  }
-
-  .smartmaps-map-legend-wrap > div > span {
-    flex-wrap: wrap;
-    row-gap: 6px;
-  }
-
   .smartmaps-map-attribution-wrap {
     right: 10px !important;
     bottom: 10px !important;

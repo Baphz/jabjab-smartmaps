@@ -339,21 +339,19 @@ export default function HomeMapAgendaLayout({
         </div>
 
         <div className="home-map-frame">
-          <div className="home-map-viewport">
-            <SmartMap
-              labs={layerVisibleLabs}
-              highlightedLabIds={searchedLabIds}
-              activeLabIds={activeAgendaLabIds}
-              focusedLabIds={searchedLabIds}
-              mutedLabIds={mutedLabIds}
-              bestMatchLabId={bestMatchLabId}
-              focusedActivity={mapLayerFilter === "lab" ? null : focusedActivity}
-              selectedLabId={effectiveSelectedLabId}
-              onSelectLab={handleSelectLab}
-              layerFilter={mapLayerFilter}
-              onLayerFilterChange={handleChangeMapLayerFilter}
-            />
-          </div>
+          <SmartMap
+            labs={layerVisibleLabs}
+            highlightedLabIds={searchedLabIds}
+            activeLabIds={activeAgendaLabIds}
+            focusedLabIds={searchedLabIds}
+            mutedLabIds={mutedLabIds}
+            bestMatchLabId={bestMatchLabId}
+            focusedActivity={mapLayerFilter === "lab" ? null : focusedActivity}
+            selectedLabId={effectiveSelectedLabId}
+            onSelectLab={handleSelectLab}
+            layerFilter={mapLayerFilter}
+            onLayerFilterChange={handleChangeMapLayerFilter}
+          />
         </div>
       </section>
 

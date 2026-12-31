@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  DownOutlined,
   CloseOutlined,
   EnvironmentOutlined,
   GlobalOutlined,
@@ -9,7 +10,7 @@ import {
 import { Card, Drawer, Empty, Grid, Typography } from "antd";
 import Image from "next/image";
 import L from "leaflet";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   MapContainer,
   Marker,
@@ -425,15 +426,17 @@ function MapPopupCard({
 function DetailSection({
   eyebrow,
   children,
+  className = "",
 }: {
   eyebrow: string;
   children: ReactNode;
+  className?: string;
 }) {
   return (
     <Card
       size="small"
       variant="borderless"
-      className="smartmaps-detail-section"
+      className={`smartmaps-detail-section ${className}`}
       style={{
         border: "1px solid var(--border)",
         background: "var(--surface)",
@@ -493,8 +496,8 @@ function StructurePersonCard({
   const displayName = name?.trim() || emptyLabel;
 
   return (
-    <div className="rounded-[18px] border border-slate-200 bg-slate-50/80 p-4">
-      <div className="flex h-full flex-col items-center text-center">
+    <div className="smartmaps-map-person rounded-[18px] border border-slate-200 bg-slate-50/80 p-4">
+      <div className="smartmaps-map-person-content flex h-full flex-col items-center text-center">
         <PhotoFrame
           src={photoUrl}
           alt={displayName}
@@ -503,7 +506,7 @@ function StructurePersonCard({
           rounded={999}
         />
 
-        <div className="mt-3 min-h-[68px] w-full">
+        <div className="smartmaps-map-person-name mt-3 min-h-[68px] w-full">
           <div
             className="mx-auto max-w-[220px] overflow-hidden text-[14px] font-semibold leading-5 text-slate-900"
             style={{
@@ -549,6 +552,10 @@ export default function SmartMapInner({
   const focusedActivityMarkerRef = useRef<L.Marker | null>(null);
   const selectedLabMarkerRef = useRef<L.Marker | null>(null);
   const screens = Grid.useBreakpoint();
+  const isDesktop = screens.lg === true;
+  const mobileSummaryRef = useRef<HTMLElement>(null);
+  const mobileDetailId = useId();
+  const [expandedLabId, setExpandedLabId] = useState<string | null>(null);
   const isControlled = selectedLabId !== undefined;
   const activeSelectedLabId = isControlled
     ? selectedLabId ?? null
@@ -648,6 +655,11 @@ export default function SmartMapInner({
   const selectedLabNavigationUrl = selectedLab
     ? `https://www.google.com/maps/search/?api=1&query=${selectedLab.latitude},${selectedLab.longitude}`
     : null;
+  const selectedLabLocation = selectedLab
+    ? [formatCityName(selectedLab.cityName, selectedLab.cityType), formatProvinceName(selectedLab.provinceName)]
+      .filter(Boolean).join(" · ") || selectedLabAddressLead
+    : "";
+  const isProfileExpanded = Boolean(selectedLab && expandedLabId === selectedLab.id);
   const focusedActivityNavigationUrl =
     visibleFocusedActivity && hasFocusedActivityCoordinates
       ? `https://www.google.com/maps/search/?api=1&query=${visibleFocusedActivity.eventLatitude},${visibleFocusedActivity.eventLongitude}`
@@ -670,9 +682,30 @@ export default function SmartMapInner({
         : [],
     [visibleFocusedActivity]
   );
+  const focusedActivityTitle = visibleFocusedActivity?.locationName ||
+    visibleFocusedActivity?.title || mapContent.defaultAgendaLocationLabel;
+  const focusedActivitySubtitle = visibleFocusedActivity ? [
+    formatActivityRange(
+      visibleFocusedActivity.startDate,
+      visibleFocusedActivity.endDate,
+      visibleFocusedActivity.timeLabel
+    ),
+    visibleFocusedActivity.addressDetail ||
+      visibleFocusedActivity.locationAddress ||
+      focusedActivityAreaParts[0],
+  ].filter(Boolean).join(" • ") : "";
+  const mobileSelectionId = hasFocusedActivityCoordinates ? visibleFocusedActivity?.id : selectedLab?.id;
 
   useEffect(() => {
-    if (!visibleFocusedActivity || !hasFocusedActivityCoordinates) {
+    if (isDesktop || !mobileSelectionId) return;
+    const summary = mobileSummaryRef.current;
+    if (summary && summary.getBoundingClientRect().bottom > window.innerHeight) {
+      summary.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  }, [isDesktop, mobileSelectionId]);
+
+  useEffect(() => {
+    if (!isDesktop || !visibleFocusedActivity || !hasFocusedActivityCoordinates) {
       return;
     }
 
@@ -683,10 +716,10 @@ export default function SmartMapInner({
     return () => {
       window.cancelAnimationFrame(frameId);
     };
-  }, [visibleFocusedActivity, hasFocusedActivityCoordinates]);
+  }, [visibleFocusedActivity, hasFocusedActivityCoordinates, isDesktop]);
 
   useEffect(() => {
-    if (!selectedLab || hasFocusedActivityCoordinates) {
+    if (!isDesktop || !selectedLab || hasFocusedActivityCoordinates) {
       return;
     }
 
@@ -697,9 +730,10 @@ export default function SmartMapInner({
     return () => {
       window.cancelAnimationFrame(frameId);
     };
-  }, [hasFocusedActivityCoordinates, selectedLab]);
+  }, [hasFocusedActivityCoordinates, isDesktop, selectedLab]);
 
   function handleSelectLab(nextLabId: string | null) {
+    if (nextLabId !== activeSelectedLabId) setExpandedLabId(null);
     if (!isControlled) {
       setInternalSelectedLabId(nextLabId);
     }
@@ -714,7 +748,7 @@ export default function SmartMapInner({
 
   const detailContent = selectedLab ? (
     <div className="flex flex-col gap-3">
-      <DetailSection eyebrow={mapContent.labDetail.photoSectionTitle}>
+      <DetailSection eyebrow={mapContent.labDetail.photoSectionTitle} className="smartmaps-map-detail-photo">
         <PhotoFrame
           src={resolvePhotoUrl(selectedLab.labPhotoUrl)}
           alt={selectedLab.name}
@@ -888,14 +922,15 @@ export default function SmartMapInner({
   ) : null;
 
   return (
-    <div className="h-full">
-      <div className="relative min-h-0 h-full">
+    <div className="smartmaps-map-layout">
+      <div className="smartmaps-map-stage">
         <div className="smartmaps-map-legend-wrap pointer-events-none absolute bottom-3 left-3 z-500">
           <div className="rounded-2xl border border-slate-200 bg-white/90 px-3 py-2 text-xs text-slate-600 shadow-[0_10px_30px_rgba(15,23,42,0.08)] backdrop-blur">
             <span className="inline-flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => handleLayerFilterClick("lab")}
+                aria-pressed={layerFilter !== "agenda"}
                 className={`smartmaps-map-legend-chip pointer-events-auto ${layerFilter !== "agenda" ? "smartmaps-map-legend-chip-active smartmaps-map-legend-chip-lab" : "smartmaps-map-legend-chip-inactive"}`}
               >
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-(--map-lab-red)" />
@@ -904,6 +939,7 @@ export default function SmartMapInner({
               <button
                 type="button"
                 onClick={() => handleLayerFilterClick("agenda")}
+                aria-pressed={layerFilter !== "lab"}
                 className={`smartmaps-map-legend-chip pointer-events-auto ${layerFilter !== "lab" ? "smartmaps-map-legend-chip-active smartmaps-map-legend-chip-agenda" : "smartmaps-map-legend-chip-inactive"}`}
               >
                 <span className="map-legend-pulse map-legend-pulse-active" />
@@ -925,172 +961,217 @@ export default function SmartMapInner({
           </div>
         </div>
 
-        <div className="smartmaps-map-attribution-wrap pointer-events-none absolute bottom-3 right-3 z-500">
-          <MapAttributionBadge />
-        </div>
+        <div className="home-map-viewport relative">
+          <div className="smartmaps-map-attribution-wrap pointer-events-none absolute bottom-3 right-3 z-500">
+            <MapAttributionBadge />
+          </div>
 
-        {isMapReady ? (
-          <MapContainer
-            key="smart-map-canvas"
-            ref={(map) => {
-              mapInstanceRef.current = map ?? null;
-            }}
-            center={[-6.9, 107.45]}
-            zoom={8}
-            minZoom={6}
-            maxZoom={18}
-            attributionControl={false}
-            scrollWheelZoom={false}
-            zoomControl={false}
-            className="h-full w-full"
-            style={{ height: "100%", width: "100%" }}
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>'
-              url={tileLayerUrl}
-            />
-            <ZoomControl position="topright" />
-            <MapViewportController
-              selectedLab={selectedLab}
-              focusedActivity={focusedActivity}
-              labsBounds={labsBounds}
-              focusedLabsBounds={focusedLabsBounds}
-              focusKey={focusKey}
-            />
+          {isMapReady ? (
+            <MapContainer
+              key="smart-map-canvas"
+              ref={(map) => {
+                mapInstanceRef.current = map ?? null;
+              }}
+              center={[-6.9, 107.45]}
+              zoom={8}
+              minZoom={6}
+              maxZoom={18}
+              attributionControl={false}
+              scrollWheelZoom={false}
+              zoomControl={false}
+              className="h-full w-full"
+              style={{ height: "100%", width: "100%" }}
+            >
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>'
+                url={tileLayerUrl}
+              />
+              <ZoomControl position="topright" />
+              <MapViewportController
+                selectedLab={selectedLab}
+                focusedActivity={focusedActivity}
+                labsBounds={labsBounds}
+                focusedLabsBounds={focusedLabsBounds}
+                focusKey={focusKey}
+              />
 
-            {hasFocusedActivityCoordinates && visibleFocusedActivity ? (
-              <Marker
-                key={`activity-focus:${visibleFocusedActivity.id}:${visibleFocusedActivity.eventLatitude}:${visibleFocusedActivity.eventLongitude}`}
-                ref={(marker) => {
-                  focusedActivityMarkerRef.current = marker;
-                }}
-                position={[visibleFocusedActivity.eventLatitude!, visibleFocusedActivity.eventLongitude!]}
-                icon={createActivityFocusIcon()}
-                zIndexOffset={1200}
-              >
-                <Popup
-                  className="smartmaps-map-popup smartmaps-map-popup-event"
-                  autoPan={false}
-                  closeButton={false}
-                  offset={[0, -34]}
-                  minWidth={220}
-                  maxWidth={280}
-                >
-                  <MapPopupCard
-                    variant="event"
-                    eyebrow={siteContent.publicHome.sidebar.agendaTitle}
-                    title={
-                      visibleFocusedActivity.locationName ||
-                      visibleFocusedActivity.title ||
-                      mapContent.defaultAgendaLocationLabel
-                    }
-                    subtitle={[
-                      formatActivityRange(
-                        visibleFocusedActivity.startDate,
-                        visibleFocusedActivity.endDate,
-                        visibleFocusedActivity.timeLabel
-                      ),
-                      visibleFocusedActivity.addressDetail ||
-                        visibleFocusedActivity.locationAddress ||
-                        focusedActivityAreaParts[0] ||
-                        null,
-                    ]
-                      .filter(Boolean)
-                      .join(" • ")}
-                    primaryHref={focusedActivityNavigationUrl}
-                    primaryLabel={mapContent.labDetail.openMapsLabel}
-                    secondaryHref={focusedActivityArticleUrl}
-                    secondaryLabel={
-                      focusedActivityArticleUrl
-                        ? siteContent.publicHome.calendar.readRelatedArticleLabel
-                        : null
-                    }
-                  />
-                </Popup>
-              </Marker>
-            ) : null}
-
-            {labs.map((lab) => {
-              const isSelected = activeSelectedLabId === lab.id;
-              const isHighlighted = highlightedLabIdSet.has(lab.id);
-              const isActive = visibleActiveLabIdSet.has(lab.id);
-              const isMuted = mutedLabIdSet.has(lab.id);
-              const isBestMatch = bestMatchLabId === lab.id;
-              const zIndexOffset = isSelected
-                ? 960
-                : isBestMatch
-                  ? 760
-                  : isHighlighted
-                    ? 640
-                    : isActive
-                      ? 520
-                      : isMuted
-                        ? -120
-                        : 0;
-
-              return (
+              {hasFocusedActivityCoordinates && visibleFocusedActivity ? (
                 <Marker
-                  key={`${lab.id}:${isSelected ? "selected" : "idle"}:${isHighlighted ? "search" : "no-search"}:${isBestMatch ? "best" : "regular"}:${isActive ? "active" : "no-active"}:${isMuted ? "muted" : "normal"}`}
+                  key={`activity-focus:${visibleFocusedActivity.id}:${visibleFocusedActivity.eventLatitude}:${visibleFocusedActivity.eventLongitude}`}
                   ref={(marker) => {
-                    if (isSelected) {
-                      selectedLabMarkerRef.current = marker;
-                    }
+                    focusedActivityMarkerRef.current = marker;
                   }}
-                  title={lab.name}
-                  position={[lab.latitude, lab.longitude]}
-                  icon={createLabIcon(
-                    lab.labPhotoUrl,
-                    isSelected,
-                    isHighlighted,
-                    isActive,
-                    isMuted,
-                    isBestMatch
-                  )}
-                  zIndexOffset={zIndexOffset}
-                  eventHandlers={{
-                    click: () => handleSelectLab(lab.id),
-                  }}
+                  position={[visibleFocusedActivity.eventLatitude!, visibleFocusedActivity.eventLongitude!]}
+                  icon={createActivityFocusIcon()}
+                  zIndexOffset={1200}
                 >
-                  {isSelected && !hasFocusedActivityCoordinates ? (
-                    <Popup
-                      className="smartmaps-map-popup smartmaps-map-popup-selected"
-                      autoPan={false}
-                      closeButton={false}
-                      offset={[0, -34]}
-                      minWidth={220}
-                      maxWidth={280}
-                    >
-                      <MapPopupCard
-                        variant="lab"
-                        eyebrow={mapContent.detailDrawerTitle}
-                        title={lab.name}
-                        subtitle={
-                          buildAdministrativeAddressParts({
-                            provinceName: lab.provinceName,
-                            cityName: lab.cityName,
-                            cityType: lab.cityType,
-                            districtName: lab.districtName,
-                            villageName: lab.villageName,
-                            villageType: lab.villageType,
-                          })
-                            .slice(0, 2)
-                            .join(" • ") || null
-                        }
-                        primaryHref={`https://www.google.com/maps/search/?api=1&query=${lab.latitude},${lab.longitude}`}
-                        primaryLabel={mapContent.labDetail.openMapsLabel}
-                      />
-                    </Popup>
-                  ) : null}
+                  {isDesktop ? <Popup
+                    className="smartmaps-map-popup smartmaps-map-popup-event"
+                    autoPan={false}
+                    closeButton={false}
+                    offset={[0, -34]}
+                    minWidth={220}
+                    maxWidth={280}
+                  >
+                    <MapPopupCard
+                      variant="event"
+                      eyebrow={siteContent.publicHome.sidebar.agendaTitle}
+                      title={focusedActivityTitle}
+                      subtitle={focusedActivitySubtitle}
+                      primaryHref={focusedActivityNavigationUrl}
+                      primaryLabel={mapContent.labDetail.openMapsLabel}
+                      secondaryHref={focusedActivityArticleUrl}
+                      secondaryLabel={
+                        focusedActivityArticleUrl
+                          ? siteContent.publicHome.calendar.readRelatedArticleLabel
+                          : null
+                      }
+                    />
+                  </Popup> : null}
                 </Marker>
-              );
-            })}
-          </MapContainer>
-        ) : (
-          <div className="h-full w-full bg-slate-50" />
-        )}
+              ) : null}
+
+              {labs.map((lab) => {
+                const isSelected = activeSelectedLabId === lab.id;
+                const isHighlighted = highlightedLabIdSet.has(lab.id);
+                const isActive = visibleActiveLabIdSet.has(lab.id);
+                const isMuted = mutedLabIdSet.has(lab.id);
+                const isBestMatch = bestMatchLabId === lab.id;
+                const zIndexOffset = isSelected
+                  ? 960
+                  : isBestMatch
+                    ? 760
+                    : isHighlighted
+                      ? 640
+                      : isActive
+                        ? 520
+                        : isMuted
+                          ? -120
+                          : 0;
+
+                return (
+                  <Marker
+                    key={`${lab.id}:${isSelected ? "selected" : "idle"}:${isHighlighted ? "search" : "no-search"}:${isBestMatch ? "best" : "regular"}:${isActive ? "active" : "no-active"}:${isMuted ? "muted" : "normal"}`}
+                    ref={(marker) => {
+                      if (isSelected) {
+                        selectedLabMarkerRef.current = marker;
+                      }
+                    }}
+                    title={lab.name}
+                    position={[lab.latitude, lab.longitude]}
+                    icon={createLabIcon(
+                      lab.labPhotoUrl,
+                      isSelected,
+                      isHighlighted,
+                      isActive,
+                      isMuted,
+                      isBestMatch
+                    )}
+                    zIndexOffset={zIndexOffset}
+                    eventHandlers={{
+                      click: () => handleSelectLab(lab.id),
+                    }}
+                  >
+                    {isDesktop && isSelected && !hasFocusedActivityCoordinates ? (
+                      <Popup
+                        className="smartmaps-map-popup smartmaps-map-popup-selected"
+                        autoPan={false}
+                        closeButton={false}
+                        offset={[0, -34]}
+                        minWidth={220}
+                        maxWidth={280}
+                      >
+                        <MapPopupCard
+                          variant="lab"
+                          eyebrow={mapContent.detailDrawerTitle}
+                          title={lab.name}
+                          subtitle={
+                            buildAdministrativeAddressParts({
+                              provinceName: lab.provinceName,
+                              cityName: lab.cityName,
+                              cityType: lab.cityType,
+                              districtName: lab.districtName,
+                              villageName: lab.villageName,
+                              villageType: lab.villageType,
+                            })
+                              .slice(0, 2)
+                              .join(" • ") || null
+                          }
+                          primaryHref={`https://www.google.com/maps/search/?api=1&query=${lab.latitude},${lab.longitude}`}
+                          primaryLabel={mapContent.labDetail.openMapsLabel}
+                        />
+                      </Popup>
+                    ) : null}
+                  </Marker>
+                );
+              })}
+            </MapContainer>
+          ) : (
+            <div className="h-full w-full bg-slate-50" />
+          )}
+        </div>
       </div>
 
-      {selectedLab ? (
+      {!isDesktop && selectedLab && !hasFocusedActivityCoordinates ? (
+        <div className="smartmaps-map-mobile-selection">
+          <section className="liquid-glass smartmaps-map-mobile-summary" ref={mobileSummaryRef} aria-labelledby={`${mobileDetailId}-title`}>
+            <div className="smartmaps-map-mobile-summary-header">
+              <div aria-live="polite">
+                <h2 id={`${mobileDetailId}-title`}>{selectedLab.name}</h2>
+                {selectedLabLocation ? <p>{selectedLabLocation}</p> : null}
+              </div>
+              <button type="button" className="liquid-glass glass-button smartmaps-map-mobile-close"
+                aria-label="Tutup ringkasan laboratorium" onClick={() => handleSelectLab(null)}>
+                <CloseOutlined aria-hidden />
+              </button>
+            </div>
+            <div className="smartmaps-map-mobile-actions">
+              <button type="button" className="liquid-glass glass-button smartmaps-map-mobile-profile"
+                aria-expanded={isProfileExpanded} aria-controls={mobileDetailId}
+                onClick={() => setExpandedLabId(isProfileExpanded ? null : selectedLab.id)}>
+                {isProfileExpanded ? "Tutup profil" : "Lihat profil"} <DownOutlined aria-hidden />
+              </button>
+              <a className="liquid-glass glass-button" href={selectedLabNavigationUrl ?? undefined}
+                target="_blank" rel="noreferrer" aria-label={mapContent.labDetail.openMapsLabel}>
+                <EnvironmentOutlined aria-hidden /> Google Maps
+              </a>
+            </div>
+          </section>
+          <div id={mobileDetailId} className="smartmaps-map-mobile-detail" hidden={!isProfileExpanded}>
+            {isProfileExpanded ? detailContent : null}
+          </div>
+        </div>
+      ) : null}
+
+      {!isDesktop && hasFocusedActivityCoordinates ? (
+        <section className="liquid-glass smartmaps-map-mobile-summary" ref={mobileSummaryRef} aria-labelledby={`${mobileDetailId}-agenda`}>
+          <div className="smartmaps-map-mobile-summary-header">
+            <div aria-live="polite">
+              <h2 id={`${mobileDetailId}-agenda`}>{focusedActivityTitle}</h2>
+              {focusedActivitySubtitle ? <p>{focusedActivitySubtitle}</p> : null}
+            </div>
+            <button type="button" className="liquid-glass glass-button smartmaps-map-mobile-close"
+              aria-label="Tutup ringkasan agenda" onClick={() => handleSelectLab(null)}>
+              <CloseOutlined aria-hidden />
+            </button>
+          </div>
+          <div className="smartmaps-map-mobile-actions">
+            {focusedActivityNavigationUrl ? (
+              <a className="liquid-glass glass-button" href={focusedActivityNavigationUrl}
+                target="_blank" rel="noreferrer" aria-label={mapContent.labDetail.openMapsLabel}>
+                <EnvironmentOutlined aria-hidden /> Google Maps
+              </a>
+            ) : null}
+            {focusedActivityArticleUrl ? (
+              <a className="liquid-glass glass-button" href={focusedActivityArticleUrl}>
+                {siteContent.publicHome.calendar.readRelatedArticleLabel}
+              </a>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {isDesktop && selectedLab ? (
         <Drawer
           className="smartmaps-detail-drawer"
           open={Boolean(selectedLab)}
@@ -1114,9 +1195,9 @@ export default function SmartMapInner({
             </div>
           }
           closeIcon={<CloseOutlined />}
-          placement={screens.lg ? "left" : "bottom"}
-          size={screens.lg ? 430 : "78vh"}
-          mask={!screens.lg}
+          placement="left"
+          size={430}
+          mask={false}
           styles={{
             header: {
               padding: "14px 18px",

@@ -8,7 +8,7 @@ import type { SmartMapInnerProps } from "./SmartMapInner";
 const SmartMapInner = dynamic(() => import("./SmartMapInner"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full w-full items-center justify-center bg-slate-50">
+    <div className="home-map-viewport flex w-full items-center justify-center">
       <Spin description={siteContent.publicHome.map.loadingLabel} size="large" />
     </div>
   ),
@@ -18,8 +18,6 @@ export type { LabTypeDTO, LabWithTypes, MapLayerFilter } from "./SmartMapInner";
 
 export default function SmartMap(props: SmartMapInnerProps) {
   return (
-    <div className="h-full w-full">
-      <SmartMapInner {...props} />
-    </div>
+    <SmartMapInner {...props} />
   );
 }

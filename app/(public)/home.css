@@ -149,6 +149,11 @@
   padding: 0 clamp(0.625rem, 1.15vw, 1rem) clamp(0.625rem, 1.15vw, 1rem);
 }
 
+.smartmaps-map-stage {
+  position: relative;
+  isolation: isolate;
+}
+
 .home-map-viewport {
   height: clamp(22rem, 61svh, 35rem);
   overflow: hidden;
@@ -188,6 +193,160 @@ html.theme-dark .home-map-viewport .leaflet-tile-pane {
 
 .home-map-viewport .leaflet-bar a:not(.leaflet-disabled):active {
   transform: scale(0.94);
+}
+
+@media (width < 992px) {
+  .smartmaps-home .home-search .ant-input {
+    font-size: 1rem;
+  }
+
+  .home-map-status .smartmaps-map-pill-focus,
+  .home-map-status:has(> .smartmaps-map-pill-focus):not(:has(> :not(.smartmaps-map-pill-focus))) {
+    display: none;
+  }
+
+  .home-map-viewport {
+    height: clamp(19rem, 55svh, 34rem);
+  }
+
+  .smartmaps-map-stage .smartmaps-map-legend-wrap {
+    position: static;
+    z-index: auto;
+    margin-bottom: 0.6rem;
+  }
+
+  .smartmaps-map-legend-wrap > div {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .smartmaps-map-legend-wrap > div > span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .smartmaps-map-legend-wrap .smartmaps-map-legend-chip {
+    min-height: 2.75rem;
+    padding-inline: 0.65rem;
+  }
+
+  .home-map-viewport .leaflet-control-zoom a {
+    width: 44px !important;
+    height: 44px !important;
+    line-height: 44px !important;
+  }
+}
+
+.smartmaps-map-mobile-summary {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+  border-radius: 1.15rem;
+  padding: 0.85rem;
+}
+
+.smartmaps-map-mobile-summary-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.65rem;
+  overflow-wrap: anywhere;
+}
+
+.smartmaps-map-mobile-summary-header h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.93rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.smartmaps-map-mobile-summary-header p {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.smartmaps-map-mobile-close {
+  display: grid;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  place-items: center;
+}
+
+.smartmaps-map-mobile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.smartmaps-map-mobile-actions > :is(button, a) {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 0.5rem 0.78rem;
+  font-size: 0.79rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.smartmaps-map-mobile-actions .smartmaps-map-mobile-profile {
+  --glass-fill: var(--glass-focus-fill);
+}
+
+.smartmaps-map-mobile-profile[aria-expanded="true"] .anticon {
+  transform: rotate(180deg);
+}
+
+.smartmaps-map-mobile-detail:not([hidden]) {
+  margin-top: 0.65rem;
+}
+
+.smartmaps-map-mobile-detail .smartmaps-map-detail-photo {
+  order: 3;
+}
+
+.smartmaps-map-mobile-detail .smartmaps-map-person {
+  border-color: var(--border);
+  background: var(--surface-strong);
+  padding: 0.7rem;
+}
+
+.smartmaps-map-mobile-detail .smartmaps-map-person-content {
+  display: grid;
+  grid-template: "photo name" auto "photo role" auto / auto minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.3rem 0.7rem;
+  text-align: start;
+}
+
+.smartmaps-map-mobile-detail .smartmaps-map-person-content > :is(.smartmaps-photo-frame, .smartmaps-photo-frame-empty) {
+  grid-area: photo;
+  width: 3.15rem !important;
+  height: 3.15rem !important;
+}
+
+.smartmaps-map-mobile-detail .smartmaps-map-person-name {
+  grid-area: name;
+  min-height: 0;
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.smartmaps-map-mobile-detail .smartmaps-map-person-name > div {
+  display: block !important;
+  max-width: none;
+}
+
+.smartmaps-map-mobile-detail .smartmaps-role-pill {
+  grid-area: role;
 }
 
 /* Schedule and calendar */
@@ -412,7 +571,7 @@ html.theme-dark .home-map-viewport .leaflet-tile-pane {
   }
 }
 
-@media (min-width: 60rem) {
+@media (min-width: 992px) {
   .home-content {
     grid-template-columns: minmax(0, 1fr) clamp(19.25rem, 28vw, 23.5rem);
     align-items: start;
