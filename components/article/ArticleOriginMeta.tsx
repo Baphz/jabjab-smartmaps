@@ -90,7 +90,7 @@ export default function ArticleOriginMeta({
       {locationParts.map((part) => (
         <span
           key={part}
-          className="inline-flex min-h-6 items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-medium text-slate-600"
+          className="article-origin-location inline-flex min-h-6 items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-medium text-slate-600"
         >
           {part}
         </span>

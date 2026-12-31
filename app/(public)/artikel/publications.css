@@ -1,0 +1,418 @@
+.publication-shell {
+  display: grid;
+  max-width: 76rem;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-inline: auto;
+  padding: clamp(0.65rem, 2vw, 1.5rem) 0 clamp(1.75rem, 5vw, 4rem);
+}
+
+.publication-directory-heading {
+  max-width: 42rem;
+}
+
+.publication-directory-heading h1,
+.publication-reader-header h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4.4vw, 3.95rem);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.publication-directory-heading p,
+.publication-deck {
+  margin: 0.65rem 0 0;
+  color: var(--text-muted);
+  font-size: clamp(0.92rem, 1.6vw, 1.08rem);
+  line-height: 1.65;
+}
+
+.publication-section {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.publication-section > h2 {
+  margin: 0;
+  font-size: clamp(1.24rem, 2vw, 1.62rem);
+  font-weight: 780;
+  letter-spacing: -0.035em;
+}
+
+.publication-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.75rem, 1.5vw, 1.2rem);
+}
+
+.publication-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.1rem;
+  border-radius: 1.55rem;
+  padding: 0.65rem;
+  transition: border-color 180ms ease, transform 220ms ease;
+}
+
+.publication-card-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: clamp(0.65rem, 1.5vw, 1.1rem);
+}
+
+.publication-card-featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.7rem, 2.5vw, 2rem);
+  padding: clamp(0.65rem, 1.3vw, 1rem);
+}
+
+.publication-card-featured .publication-card-body {
+  justify-content: center;
+  padding: clamp(0.75rem, 2vw, 1.7rem);
+}
+
+.publication-meta,
+.publication-reader-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: 0.42rem 0.7rem;
+  color: var(--text-muted);
+  font-size: 0.77rem;
+}
+
+.publication-source {
+  max-width: 100%;
+  border-radius: 999px;
+  background: var(--glass-focus-fill);
+  padding: 0.24rem 0.66rem;
+  color: var(--glass-accent);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.publication-card-title {
+  margin: 0;
+  font-size: clamp(1rem, 1.65vw, 1.22rem);
+  font-weight: 780;
+  letter-spacing: -0.027em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.publication-card-featured .publication-card-title {
+  font-size: clamp(1.5rem, 3vw, 2.65rem);
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.publication-card-link {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.publication-card-link::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 1.55rem;
+  content: "";
+}
+
+.publication-card-excerpt {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.89rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.publication-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.55rem;
+  color: var(--glass-accent);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.publication-card-featured .publication-card-action {
+  margin-top: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--glass-focus-fill);
+  padding: 0.55rem 0.85rem;
+}
+
+.publication-card:focus-within,
+.publication-card:hover {
+  border-color: var(--border-strong);
+}
+
+.publication-cover {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.08rem;
+  background: radial-gradient(ellipse at 25% 0%, var(--glass-focus-fill), transparent 75%), var(--surface);
+}
+
+.publication-cover-placeholder {
+  color: var(--glass-accent);
+  font-size: clamp(1.4rem, 4vw, 2.25rem);
+  opacity: 0.55;
+}
+
+.publication-cover[data-loaded="true"] .publication-cover-placeholder {
+  visibility: hidden;
+}
+
+.publication-cover img {
+  object-fit: cover;
+}
+
+.publication-cover[data-tall="true"] img {
+  object-fit: contain;
+}
+
+.publication-reader-cover {
+  max-width: 100%;
+  margin: 0;
+  justify-self: center;
+}
+
+.publication-reader-cover img,
+.publication-prose .smartmaps-article-content img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(65svh, 31rem);
+  border-radius: clamp(0.7rem, 2vw, 1.1rem);
+  object-fit: contain;
+}
+
+.publication-detail-shell {
+  max-width: 56rem;
+}
+
+.publication-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  border-radius: 1.5rem;
+  padding: 2.3rem 1rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.publication-empty p {
+  margin: 0;
+}
+
+.publication-reader-nav,
+.publication-reader {
+  min-width: 0;
+}
+
+.publication-reader-nav {
+  margin-bottom: -0.55rem;
+}
+
+.publication-back,
+.publication-share-toggle,
+.publication-share-copy {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.publication-reader {
+  display: grid;
+  grid-template-columns: minmax(0, 68ch);
+  justify-content: center;
+  gap: clamp(1.2rem, 3vw, 2.2rem);
+  border-radius: clamp(1.35rem, 3vw, 2rem);
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.publication-reader-header {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.publication-reader-header h1 {
+  font-size: clamp(1.75rem, 4.3vw, 3.15rem);
+}
+
+.publication-deck {
+  max-width: 64ch;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.publication-reader-meta .ant-tag {
+  max-width: 100%;
+  margin: 0;
+  border-radius: 999px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.publication-reader-meta .article-origin-location {
+  border-color: var(--border);
+  background: var(--glass-fill);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.publication-prose {
+  min-width: 0;
+  font-size: clamp(0.95rem, 1.5vw, 1.03rem);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.publication-prose .smartmaps-article-content {
+  color: var(--foreground);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.publication-prose .smartmaps-article-content > p:first-of-type {
+  font-size: 1em;
+  line-height: inherit;
+}
+
+.publication-prose .smartmaps-article-content img {
+  margin-inline: auto;
+}
+
+.publication-prose .smartmaps-article-content > :is(img, figure, .smartmaps-article-gallery):first-child {
+  margin-block-start: 0;
+}
+
+.publication-prose .smartmaps-article-content h2::before,
+.publication-prose .smartmaps-article-content h3::before {
+  background: var(--glass-accent);
+}
+
+.publication-prose .smartmaps-article-content a {
+  text-underline-offset: 0.17em;
+}
+
+.publication-prose .smartmaps-article-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.publication-share {
+  width: 100%;
+  max-width: 31rem;
+}
+
+.publication-share-toggle {
+  cursor: pointer;
+  list-style: none;
+}
+
+.publication-share-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.publication-share-options {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--glass-fill);
+  padding: 0.65rem;
+}
+
+.publication-share-url {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.publication-share-url input {
+  min-width: min(100%, 12rem);
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  padding: 0.45rem 0.55rem;
+  color: var(--foreground);
+  font-size: 0.8rem;
+}
+
+.publication-share-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.15rem;
+}
+
+@media (min-width: 40rem) {
+  .publication-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 52.5rem) {
+  .publication-card-featured {
+    grid-template-columns: 1.13fr minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+@media (min-width: 64rem) {
+  .publication-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .publication-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .publication-card {
+    transition: none;
+  }
+}

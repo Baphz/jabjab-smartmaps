@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  CloseOutlined,
-  CopyOutlined,
-  LinkOutlined,
-  ShareAltOutlined,
-} from "@ant-design/icons";
-import { Button, message } from "antd";
-import { useEffect, useRef, useState } from "react";
+import { CopyOutlined, ShareAltOutlined } from "@ant-design/icons";
+import { message } from "antd";
+import { useId } from "react";
 import {
   FacebookIcon,
   FacebookShareButton,
@@ -27,148 +22,43 @@ type ArticleSharePanelProps = {
   summary?: string | null;
 };
 
-function ShareIconButton({
-  children,
-  label,
-}: {
-  children: React.ReactNode;
-  label: string;
-}) {
-  return (
-    <div className="smartmaps-article-share-action">
-      {children}
-      <span className="smartmaps-article-share-action-label">{label}</span>
-    </div>
-  );
-}
-
-export default function ArticleSharePanel({
-  url,
-  title,
-  summary,
-}: ArticleSharePanelProps) {
+export default function ArticleSharePanel({ url, title, summary }: ArticleSharePanelProps) {
   const [messageApi, contextHolder] = message.useMessage();
-  const [expanded, setExpanded] = useState(false);
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const shareId = useId();
   const shareTitle = summary ? `${title} — ${summary}` : title;
-  const formattedUrl = url.replace(/^https?:\/\//, "");
-
-  useEffect(() => {
-    function handlePointerDown(event: MouseEvent | TouchEvent) {
-      const target = event.target;
-
-      if (!(target instanceof Node)) {
-        return;
-      }
-
-      if (!containerRef.current?.contains(target)) {
-        setExpanded(false);
-      }
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setExpanded(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("touchstart", handlePointerDown, { passive: true });
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("touchstart", handlePointerDown);
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
 
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(url);
-      messageApi.success("Link artikel berhasil disalin.");
+      messageApi.success("Tautan artikel disalin.");
     } catch {
-      messageApi.error("Gagal menyalin link artikel.");
+      document.getElementById(shareId)?.focus();
+      messageApi.error("Tautan dapat disalin dari kolom alamat.");
     }
   }
 
   return (
-    <>
+    <details className="publication-share">
       {contextHolder}
-
-      <div
-        ref={containerRef}
-        className={`smartmaps-article-share-floating${expanded ? " is-expanded" : ""}`}
-      >
-        <div className="smartmaps-article-share-flyout" aria-hidden={!expanded}>
-          <div className="smartmaps-article-share-panel">
-            <div className="smartmaps-article-share-head">
-              <div>
-                <div className="smartmaps-overline">Bagikan</div>
-                <h3 className="smartmaps-title-card mt-1">Bagikan Artikel</h3>
-              </div>
-
-              <Button
-                icon={<CopyOutlined />}
-                className="smartmaps-article-share-copy-button rounded-full"
-                onClick={handleCopy}
-              >
-                Salin Link
-              </Button>
-            </div>
-
-            <div className="smartmaps-article-share-url">
-              <span className="smartmaps-article-share-url-label">
-                <LinkOutlined />
-                Link publik
-              </span>
-              <span className="smartmaps-article-share-url-value">{formattedUrl}</span>
-            </div>
-
-            <div className="smartmaps-article-share-actions">
-              <WhatsappShareButton url={url} title={shareTitle}>
-                <ShareIconButton label="WhatsApp">
-                  <WhatsappIcon size={28} round />
-                </ShareIconButton>
-              </WhatsappShareButton>
-
-              <TelegramShareButton url={url} title={shareTitle}>
-                <ShareIconButton label="Telegram">
-                  <TelegramIcon size={28} round />
-                </ShareIconButton>
-              </TelegramShareButton>
-
-              <TwitterShareButton url={url} title={shareTitle}>
-                <ShareIconButton label="X">
-                  <XIcon size={28} round />
-                </ShareIconButton>
-              </TwitterShareButton>
-
-              <FacebookShareButton url={url} hashtag="#SmartMapsLabkesda">
-                <ShareIconButton label="Facebook">
-                  <FacebookIcon size={28} round />
-                </ShareIconButton>
-              </FacebookShareButton>
-
-              <LinkedinShareButton url={url} title={title} summary={summary ?? ""}>
-                <ShareIconButton label="LinkedIn">
-                  <LinkedinIcon size={28} round />
-                </ShareIconButton>
-              </LinkedinShareButton>
-            </div>
-          </div>
+      <summary className="liquid-glass glass-button publication-share-toggle">
+        <ShareAltOutlined aria-hidden /> Bagikan artikel
+      </summary>
+      <div className="publication-share-options">
+        <label className="sr-only" htmlFor={shareId}>Tautan artikel</label>
+        <div className="publication-share-url">
+          <input id={shareId} value={url} readOnly onFocus={(event) => event.currentTarget.select()} />
+          <button type="button" className="liquid-glass glass-button publication-share-copy" onClick={handleCopy}>
+            <CopyOutlined aria-hidden /> Salin tautan
+          </button>
         </div>
-
-        <button
-          type="button"
-          className="smartmaps-article-share-fab"
-          onClick={() => setExpanded((current) => !current)}
-          aria-expanded={expanded}
-          aria-label={expanded ? "Tutup panel bagikan" : "Bagikan artikel"}
-        >
-          {expanded ? <CloseOutlined /> : <ShareAltOutlined />}
-        </button>
+        <div className="publication-share-socials">
+          <WhatsappShareButton url={url} title={shareTitle} aria-label="Bagikan ke WhatsApp"><WhatsappIcon size={26} round /></WhatsappShareButton>
+          <TelegramShareButton url={url} title={shareTitle} aria-label="Bagikan ke Telegram"><TelegramIcon size={26} round /></TelegramShareButton>
+          <TwitterShareButton url={url} title={shareTitle} aria-label="Bagikan ke X"><XIcon size={26} round /></TwitterShareButton>
+          <FacebookShareButton url={url} hashtag="#SmartMapsLabkesda" aria-label="Bagikan ke Facebook"><FacebookIcon size={26} round /></FacebookShareButton>
+          <LinkedinShareButton url={url} title={title} summary={summary ?? ""} aria-label="Bagikan ke LinkedIn"><LinkedinIcon size={26} round /></LinkedinShareButton>
+        </div>
       </div>
-    </>
+    </details>
   );
 }

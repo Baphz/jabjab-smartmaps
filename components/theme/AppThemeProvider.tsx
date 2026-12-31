@@ -63,7 +63,7 @@ function subscribeThemeChange(callback: () => void) {
 
 export function AppThemeProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isGlassPage = pathname === "/" || pathname === "/organisasi" || pathname === "/admin" || pathname.startsWith("/admin/");
+  const isGlassPage = pathname === "/" || pathname === "/organisasi" || pathname === "/artikel" || pathname.startsWith("/artikel/") || pathname === "/admin" || pathname.startsWith("/admin/");
   const getThemeSnapshot = useCallback(() => getPreferredThemeMode(isGlassPage), [isGlassPage]);
   const getServerThemeMode = useCallback((): AppThemeMode => isGlassPage ? "dark" : "light", [isGlassPage]);
   const mode = useSyncExternalStore(

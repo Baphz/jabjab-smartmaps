@@ -25,14 +25,15 @@ type HomeNavbarProps = {
 export default function HomeNavbar({
   appName, shortName, logoUrl, logoAlt, portalHref, portalLabel,
 }: HomeNavbarProps) {
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const router = useRouter();
   const [compact, setCompact] = useState(false);
   const [previewTab, setPreviewTab] = useState<TabKey | null>(null);
   const [destination, setDestination] = useState<TabKey | null>(null);
   const [isNavigating, startNavigation] = useTransition();
   const tabsRef = useRef<HTMLDivElement>(null);
-  const currentTab = isHome ? "beranda" : "organisasi";
+  const currentTab = isHome ? "beranda" : pathname === "/organisasi" ? "organisasi" : null;
   const indicatorTab = (isNavigating ? destination : previewTab) ?? currentTab;
 
   useEffect(() => {
@@ -47,8 +48,13 @@ export default function HomeNavbar({
 
   useLayoutEffect(() => {
     const tabs = tabsRef.current;
-    const selected = tabs?.querySelector<HTMLElement>(`[data-glass-tab="${indicatorTab}"]`);
-    if (!tabs || !selected) return;
+    if (!tabs) return;
+    if (!indicatorTab) {
+      delete tabs.dataset.pillReady;
+      return;
+    }
+    const selected = tabs.querySelector<HTMLElement>(`[data-glass-tab="${indicatorTab}"]`);
+    if (!selected) return;
 
     function positionPill() {
       if (!tabs || !selected) return;
