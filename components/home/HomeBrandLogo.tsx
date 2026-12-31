@@ -8,19 +8,15 @@ export default function HomeBrandLogo({ src, alt }: { src: string; alt: string }
 
   return (
     <div className="home-logo">
-      {failed ? (
-        <span aria-hidden>SM</span>
-      ) : (
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes="48px"
-          unoptimized
-          className="object-contain"
-          onError={() => setFailed(true)}
-        />
-      )}
+      <Image
+        src={failed ? "/favicon.ico" : src}
+        alt={failed ? "Logo ASLABKESDA" : alt}
+        fill
+        sizes="36px"
+        unoptimized
+        className="object-contain"
+        onError={() => setFailed(true)}
+      />
     </div>
   );
 }

@@ -16,7 +16,8 @@
   --home-gap: clamp(0.875rem, 1.45vw, 1.25rem);
   --home-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
   min-height: 100vh;
-  padding: clamp(0.625rem, 1.7vw, 1.5rem);
+  --home-edge: clamp(0.625rem, 1.7vw, 1.5rem);
+  padding: 0 var(--home-edge) var(--home-edge);
   background: var(--home-background);
   color: var(--home-ink);
 }
@@ -26,180 +27,164 @@
   gap: var(--home-gap);
   max-width: 88rem;
   margin-inline: auto;
+  padding-top: var(--home-edge);
 }
 
-/* Header */
-.home-header {
-  padding: var(--panel-padding);
-  background: linear-gradient(115deg, var(--surface-green), var(--surface-strong) 58%);
+/* Landing */
+.smartmaps-landing {
+  margin-inline: calc(-1 * var(--home-edge));
+  padding-top: 24px;
+  overflow-x: clip;
+  background-image:
+    radial-gradient(ellipse min(45rem, 72vw) 26rem at 27% 2%, rgb(99 102 241 / 17%), transparent 72%),
+    radial-gradient(ellipse min(31rem, 64vw) 20rem at 78% 10%, rgb(34 211 238 / 9%), transparent 75%),
+    radial-gradient(ellipse min(36rem, 70vw) 30rem at 54% 20%, rgb(168 85 247 / 8%), transparent 75%);
 }
 
-.home-header-top,
-.home-header-bottom,
-.home-brand,
-.home-nav-actions,
-.home-nav-links,
-.home-section-heading,
-.home-region {
-  display: flex;
-  align-items: center;
+.smartmaps-landing-glass {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
 }
 
-.home-header-top,
-.home-header-bottom {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+.smartmaps-landing-nav {
+  transition: max-width 200ms ease;
 }
 
-.home-header-bottom {
-  margin-top: 0.75rem;
-  border-top: 1px solid var(--home-line);
+.smartmaps-landing-nav[data-compact="true"] {
+  max-width: 56rem;
 }
 
-.home-brand {
-  gap: 0.75rem;
-  min-width: 0;
+.smartmaps-landing-nav > nav {
+  min-height: 56px;
+  padding-block: 7px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 12px 28px rgb(0 0 0 / 24%);
+  transition: min-height 200ms ease, padding 200ms ease, background-color 200ms ease;
 }
 
-.home-brand-copy {
-  min-width: 0;
+.smartmaps-landing-nav[data-compact="true"] > nav {
+  min-height: 44px;
+  padding-block: 4px;
+  background-color: rgb(17 17 24 / 93%);
 }
 
-.home-brand h1 {
-  margin-block: 0.25rem 0;
-  font-size: clamp(1.25rem, 2.2vw, 2rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.17;
-  overflow-wrap: anywhere;
-}
-
-.home-logo {
+.smartmaps-landing-nav .home-logo {
   position: relative;
   display: grid;
   place-items: center;
-  flex: 0 0 3rem;
+  flex: 0 0 36px;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid var(--home-line);
-  border-radius: 0.75rem;
-  background: var(--home-panel);
-  color: var(--home-accent);
-  font-size: 0.875rem;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 50%;
+  background: #fafafa;
+  color: #18181b;
+  font-size: 11px;
   font-weight: 800;
+  transition: flex-basis 200ms ease;
 }
 
-.home-nav-links {
-  flex-wrap: wrap;
-  gap: 0.25rem 1.15rem;
+.smartmaps-landing-nav[data-compact="true"] .home-logo {
+  flex-basis: 30px;
 }
 
-.home-nav-links a {
-  position: relative;
-  padding-block: 0.55rem;
-  color: var(--home-muted);
-  font-size: 0.8125rem;
-  font-weight: 750;
-  text-decoration: none;
+.smartmaps-home .smartmaps-landing .smartmaps-landing-theme.ant-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border-color: rgb(255 255 255 / 16%) !important;
+  background: rgb(255 255 255 / 6%) !important;
+  color: #f4f4f5 !important;
+  box-shadow: none;
 }
 
-.home-nav-links a:is(:hover, :focus-visible) {
-  color: var(--home-accent);
+.smartmaps-landing a {
+  color: #e4e4e7;
 }
 
-.home-region {
-  gap: 0.35rem;
-  margin: 0;
-  color: var(--home-muted);
-  font-size: 0.75rem;
+.smartmaps-landing a:hover {
+  color: #fafafa;
 }
 
-.home-nav-actions {
-  gap: 0.5rem;
+.smartmaps-landing a.smartmaps-landing-cta {
+  color: #09090b;
 }
 
-.smartmaps-home .home-theme-button.ant-btn,
-.smartmaps-home .home-login-button.ant-btn.ant-btn-primary {
-  min-height: 2.35rem;
-  border-radius: 0.65rem;
-  box-shadow: none !important;
+.smartmaps-landing a:focus-visible,
+.smartmaps-landing button:focus-visible,
+.smartmaps-landing summary:focus-visible {
+  outline: 2px solid #a5f3fc;
+  outline-offset: 3px;
 }
 
-.smartmaps-home .home-theme-button.ant-btn {
-  min-width: 2.35rem;
-  border-color: var(--home-line) !important;
-  background: var(--home-panel) !important;
-  color: var(--home-ink) !important;
-}
-
-.smartmaps-home .home-login-button.ant-btn.ant-btn-primary {
-  border-color: var(--action-border) !important;
-  background: var(--home-action) !important;
-  color: var(--action-text) !important;
-  font-size: 0.8125rem;
-  font-weight: 750;
-}
-
-.smartmaps-home .home-login-button.ant-btn.ant-btn-primary:hover {
-  background: var(--home-action-hover) !important;
-}
-
-.home-metrics {
+.smartmaps-landing-menu-trigger {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 0.75rem 0 0;
+  place-items: center;
+  list-style: none;
 }
 
-.home-metric {
+.smartmaps-landing-menu-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.smartmaps-landing-title {
+  display: inline-block;
+  padding: 0.06em 0.08em 0.13em;
+  margin: -0.06em -0.08em -0.13em;
+}
+
+.smartmaps-landing-preview-photo::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #12121b 0%, transparent 50%);
+  content: "";
+}
+
+.smartmaps-landing-ambient {
+  animation: smartmapsAmbientGlow 7s ease-in-out infinite alternate;
+}
+
+@keyframes smartmapsAmbientGlow {
+  from { opacity: 0.48; transform: scale(0.98); }
+  to { opacity: 0.86; transform: scale(1.035); }
+}
+
+.smartmaps-landing-feature::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse 14rem 11rem at var(--spot-x, 50%) var(--spot-y, 50%), rgb(129 140 248 / 23%), transparent 100%);
+  opacity: 0;
+  transition: opacity 200ms ease;
+  content: "";
+}
+
+.smartmaps-landing-feature:is(:hover, :focus-visible) {
+  border-color: rgb(165 180 252 / 48%);
+}
+
+.smartmaps-landing-feature:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+
+@media (min-width: 768px) {
+  .smartmaps-landing-preview-photo::after {
+    background: linear-gradient(90deg, #12121b 0%, transparent 44%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smartmaps-landing-ambient {
+    animation: none;
+  }
+
+  .smartmaps-landing *,
+  .smartmaps-landing-feature::before {
+    transition: none;
+  }
+}
+
+.home-section-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  min-width: 0;
-  border: 1px solid var(--home-line);
-  border-radius: 0.7rem;
-  padding: 0.45rem 0.65rem;
-  background: var(--home-subtle);
-}
-
-.home-metric-featured {
-  background: var(--surface-green);
-  border-color: var(--border-green);
-}
-
-.home-metric:nth-child(2) {
-  background: var(--surface-blue);
-  border-color: var(--border-blue);
-}
-
-.home-metric:nth-child(3) {
-  background: var(--surface-violet);
-  border-color: var(--border-violet);
-}
-
-.home-metric:nth-child(4) {
-  background: var(--surface-amber);
-  border-color: var(--border-amber);
-}
-
-.home-metric:nth-child(2) dd { color: var(--ink-blue); }
-.home-metric:nth-child(3) dd { color: var(--ink-violet); }
-.home-metric:nth-child(4) dd { color: var(--ink-amber); }
-
-.home-metric dt {
-  color: var(--home-muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.home-metric dd {
-  margin: 0;
-  color: var(--home-accent);
-  font-size: 1rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
 }
 
 /* Public panels */
@@ -550,10 +535,6 @@ html.theme-dark .home-map-viewport .leaflet-tile-pane {
 }
 
 @media (min-width: 42rem) {
-  .home-metrics {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .home-map-toolbar-main {
     grid-template-columns: minmax(0, 1fr) minmax(15rem, 48%);
   }

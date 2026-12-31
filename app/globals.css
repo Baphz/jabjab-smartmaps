@@ -2601,21 +2601,257 @@ html.theme-dark .smartmaps-clerk .cl-formButtonPrimary {
   overflow-wrap: anywhere;
 }
 
+.smartmaps-article-modal .smartmaps-article-modal-container {
+  display: flex;
+  max-height: calc(100dvh - 32px);
+  flex-direction: column;
+  padding: 0;
+}
+
+.smartmaps-article-modal .smartmaps-article-modal-header,
+.smartmaps-article-modal .smartmaps-article-modal-footer {
+  flex: none;
+  margin: 0;
+  padding: 16px clamp(14px, 2.4vw, 26px);
+}
+
+.smartmaps-article-modal .smartmaps-article-modal-header {
+  padding-right: 52px;
+  border-bottom: 1px solid var(--border);
+}
+
+.smartmaps-article-modal .smartmaps-article-modal-footer {
+  border-top: 1px solid var(--border);
+}
+
+.smartmaps-article-modal .smartmaps-article-modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px clamp(14px, 2.4vw, 26px);
+}
+
+.smartmaps-article-form {
+  display: grid;
+  gap: 20px;
+}
+
+.smartmaps-article-form .ant-form-item {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.smartmaps-article-form-overview,
+.smartmaps-article-form-details {
+  display: grid;
+  gap: 15px;
+  align-content: start;
+}
+
+.smartmaps-article-form-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 10px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-muted);
+}
+
+.smartmaps-article-form-lab {
+  flex: 1 1 13rem;
+}
+
+.smartmaps-article-form-settings input[type="date"] {
+  inline-size: min(9.5rem, 100%);
+}
+
+@media (min-width: 840px) {
+  .smartmaps-article-form-overview {
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem);
+    gap: 20px;
+  }
+}
+
 .smartmaps-article-editor-shell {
-  overflow: visible;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-strong);
 }
 
 .smartmaps-article-editor-toolbar {
   position: sticky;
-  top: 14px;
-  z-index: 18;
-  backdrop-filter: blur(12px);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--border);
+  border-radius: 15px 15px 0 0;
+  background: var(--surface-muted);
+}
+
+.smartmaps-article-tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+  padding: 6px 9px;
+}
+
+.smartmaps-article-tool-row + .smartmaps-article-tool-row {
+  border-top: 1px solid var(--border);
+}
+
+.smartmaps-article-tool-group {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+
+.smartmaps-article-tool-context {
+  background: var(--surface);
+}
+
+.smartmaps-article-tool {
+  display: inline-flex;
+  min-width: 32px;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding-inline: 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.smartmaps-article-tool:is(:hover, :focus-visible):not(:disabled) {
+  border-color: var(--border);
+  background: var(--surface-strong);
+  color: var(--foreground);
+}
+
+.smartmaps-article-tool[aria-pressed="true"]:not(:disabled) {
+  border-color: var(--border-green);
+  background: var(--surface-green);
+  color: var(--ink-green);
+}
+
+.smartmaps-article-tool:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.smartmaps-article-style-select {
+  height: 32px;
+  max-width: 100%;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-strong);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 650;
 }
 
 .smartmaps-article-editor-body {
-  overflow: hidden;
-  border-radius: 0 0 18px 18px;
+  position: relative;
+}
+
+.smartmaps-article-bubble {
+  z-index: 3;
+  display: flex;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-strong);
+  box-shadow: var(--floating-shadow);
+}
+
+.smartmaps-article-editor-content {
+  min-height: 320px;
+  padding: clamp(14px, 2.8vw, 30px);
+  color: var(--foreground);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  outline: none;
+  scroll-margin-top: 110px;
+}
+
+.smartmaps-article-editor-content .tableWrapper {
+  overflow-x: auto;
+}
+
+.smartmaps-article-editor-content :is(h1, h2, h3) {
+  color: var(--foreground);
+}
+
+.smartmaps-article-editor-content :is(pre, hr) {
+  margin-block: 1rem;
+}
+
+.smartmaps-article-editor-content pre {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+
+.smartmaps-article-editor-content hr {
+  border-top: 1px solid var(--border);
+}
+
+:is(.smartmaps-article-content, .smartmaps-article-editor-content) mark {
+  border-radius: 0.2em;
+  padding-inline: 0.15em;
+  background: #fde68a;
+  color: #292524;
+}
+
+:is(.smartmaps-article-content, .smartmaps-article-editor-content) ul[data-type="taskList"] {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+:is(.smartmaps-article-content, .smartmaps-article-editor-content) ul[data-type="taskList"] li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+:is(.smartmaps-article-content, .smartmaps-article-editor-content) ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:is(.smartmaps-article-content, .smartmaps-article-editor-content) ul[data-type="taskList"] ul[data-type="taskList"] {
+  padding-inline-start: 1rem;
+}
+
+@media (max-width: 639px) {
+  .smartmaps-article-modal .smartmaps-article-modal-container {
+    max-height: calc(100dvh - 18px);
+  }
+
+  .smartmaps-article-form-lab {
+    flex-basis: 100%;
+  }
+
+  .smartmaps-article-tool-row {
+    gap: 4px 9px;
+  }
+
+  .smartmaps-article-tool {
+    min-width: 30px;
+    min-height: 34px;
+  }
 }
 
 .smartmaps-article-share-panel {
@@ -2922,10 +3158,6 @@ html.theme-dark .smartmaps-article-meta-icon {
   color: var(--ink-violet);
 }
 
-html.theme-dark .smartmaps-article-editor-toolbar {
-  box-shadow: 0 14px 30px rgba(2, 6, 23, 0.32);
-}
-
 @media (max-width: 767px) {
   .smartmaps-article-content .smartmaps-article-gallery {
     grid-template-columns: 1fr;
@@ -2973,10 +3205,6 @@ html.theme-dark .smartmaps-article-editor-toolbar {
     background: var(--surface-muted);
     border-color: var(--border);
     box-shadow: none;
-  }
-
-  .smartmaps-article-editor-toolbar {
-    top: 10px;
   }
 
   .smartmaps-article-share-floating {

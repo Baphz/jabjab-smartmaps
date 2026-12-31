@@ -6,33 +6,42 @@ import {
   AlignRightOutlined,
   BgColorsOutlined,
   BoldOutlined,
+  CheckSquareOutlined,
   ClearOutlined,
-  DeleteOutlined,
+  CodeOutlined,
+  DownOutlined,
   EditOutlined,
   FilePdfOutlined,
   ItalicOutlined,
   LinkOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  MinusOutlined,
   OrderedListOutlined,
   PictureOutlined,
   PlusOutlined,
   RedoOutlined,
+  StrikethroughOutlined,
   TableOutlined,
   UndoOutlined,
   UnderlineOutlined,
   UnorderedListOutlined,
 } from "@ant-design/icons";
 import Heading from "@tiptap/extension-heading";
+import Highlight from "@tiptap/extension-highlight";
 import Image from "@tiptap/extension-image";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Table } from "@tiptap/extension-table";
 import TableCell from "@tiptap/extension-table-cell";
 import TableHeader from "@tiptap/extension-table-header";
 import TableRow from "@tiptap/extension-table-row";
 import TextAlign from "@tiptap/extension-text-align";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
-import { Button, Input, Modal, Select, Spin, message } from "antd";
-import { useEffect, useRef, useState } from "react";
+import { Button, Dropdown, Input, Modal, Select, Spin, message } from "antd";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import ImageFrameDialog from "@/components/admin/ImageFrameDialog";
 import { type CalloutVariant, TipTapCallout } from "@/components/admin/tiptap-callout";
 import { TipTapPdfEmbed } from "@/components/admin/tiptap-pdf-embed";
@@ -40,12 +49,22 @@ import { uploadImage } from "@/lib/client-image-upload";
 import { resolveStoredPhotoUrl } from "@/lib/drive-file";
 
 type ArticleRichTextEditorProps = {
+  id?: string;
   value?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
   uploadLabId?: string | null;
   disabled?: boolean;
 };
+
+const selectionMenuOptions = { placement: "top" as const, offset: 8, shift: { padding: 8 } };
+
+const alignments = [
+  { value: "left", label: "Rata kiri", icon: <AlignLeftOutlined /> },
+  { value: "center", label: "Rata tengah", icon: <AlignCenterOutlined /> },
+  { value: "right", label: "Rata kanan", icon: <AlignRightOutlined /> },
+  { value: "justify", label: "Rata kiri-kanan", icon: <AlignJustifyIcon /> },
+];
 
 function resolveInlineImageSources(html: string) {
   return html.replace(
@@ -72,28 +91,39 @@ function normalizeLinkUrl(value: string) {
 }
 
 function ToolbarButton({
-  active = false,
+  active,
   disabled = false,
   title,
   onClick,
   icon,
+  children,
 }: {
   active?: boolean;
   disabled?: boolean;
   title: string;
   onClick: () => void;
-  icon: React.ReactNode;
+  icon: ReactNode;
+  children?: ReactNode;
 }) {
   return (
-    <Button
-      type={active ? "primary" : "default"}
-      size="small"
+    <button
+      type="button"
+      className="smartmaps-article-tool"
       disabled={disabled}
+      aria-label={title}
+      aria-pressed={active}
       title={title}
+      onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
-      icon={icon}
-    />
+    >
+      {icon}
+      {children}
+    </button>
   );
+}
+
+function ToolbarGroup({ label, children }: { label: string; children: ReactNode }) {
+  return <div className="smartmaps-article-tool-group" role="group" aria-label={label}>{children}</div>;
 }
 
 function AlignJustifyIcon() {
@@ -138,6 +168,7 @@ function findActiveNodePos(editor: NonNullable<ReturnType<typeof useEditor>>, no
 }
 
 export default function ArticleRichTextEditor({
+  id,
   value,
   onChange,
   placeholder = "Tulis isi artikel di sini...",
@@ -177,8 +208,6 @@ export default function ArticleRichTextEditor({
         StarterKit.configure({
           heading: false,
           blockquote: {},
-          codeBlock: false,
-          horizontalRule: false,
           link: {
             openOnClick: false,
             autolink: true,
@@ -189,6 +218,9 @@ export default function ArticleRichTextEditor({
         Heading.configure({
           levels: [1, 2, 3],
         }),
+        Highlight,
+        TaskList,
+        TaskItem.configure({ nested: true }),
         Image.configure({
           inline: false,
           allowBase64: false,
@@ -214,8 +246,11 @@ export default function ArticleRichTextEditor({
       content: resolveInlineImageSources(value || ""),
       editorProps: {
         attributes: {
-          class:
-            "smartmaps-article-editor-content min-h-[340px] px-4 py-4 text-[14px] leading-7 text-slate-700 outline-none",
+          ...(id ? { id } : {}),
+          class: "smartmaps-article-editor-content",
+          role: "textbox",
+          "aria-label": "Isi artikel",
+          "aria-multiline": "true",
         },
       },
       onUpdate: ({ editor }) => {
@@ -224,6 +259,41 @@ export default function ArticleRichTextEditor({
     },
     []
   );
+
+  const toolbarState = useEditorState({
+    editor,
+    selector: ({ editor: instance }) => {
+      if (!instance) return null;
+      const listItem = instance.isActive("taskItem") ? "taskItem" : "listItem";
+      const inTable = instance.isActive("table");
+      const can = instance.can();
+      const calloutVariant = instance.getAttributes("callout").variant;
+      return {
+        heading: [1, 2, 3].find((level) => instance.isActive("heading", { level })),
+        alignment: alignments.find(({ value }) => instance.isActive({ textAlign: value }))?.value,
+        bold: instance.isActive("bold"),
+        italic: instance.isActive("italic"),
+        underline: instance.isActive("underline"),
+        highlight: instance.isActive("highlight"),
+        strike: instance.isActive("strike"),
+        link: instance.isActive("link"),
+        bulletList: instance.isActive("bulletList"),
+        orderedList: instance.isActive("orderedList"),
+        listItem,
+        canIndent: can.sinkListItem(listItem),
+        canOutdent: can.liftListItem(listItem),
+        canUndo: can.undo(),
+        canRedo: can.redo(),
+        blockquote: instance.isActive("blockquote"),
+        codeBlock: instance.isActive("codeBlock"),
+        inCallout: instance.isActive("callout"),
+        calloutVariant: calloutVariant === "warning" || calloutVariant === "success" ? calloutVariant : "info",
+        inTable,
+        canMerge: inTable && can.mergeCells(),
+        canSplit: inTable && can.splitCell(),
+      };
+    },
+  });
 
   useEffect(() => {
     if (!editor) return;
@@ -236,7 +306,7 @@ export default function ArticleRichTextEditor({
 
   useEffect(() => {
     if (!editor) return;
-    editor.setEditable(!disabled);
+    editor.setEditable(!disabled, false);
   }, [disabled, editor]);
 
   useEffect(() => {
@@ -291,7 +361,7 @@ export default function ArticleRichTextEditor({
     };
   }, [editor, isCaptionModalOpen, isPdfMetaModalOpen]);
 
-  if (!editor) {
+  if (!editor || !toolbarState) {
     return (
       <>
         {contextHolder}
@@ -551,7 +621,7 @@ export default function ArticleRichTextEditor({
       editor
         .chain()
         .focus()
-        .insertContent(text)
+        .insertContent({ type: "text", text })
         .setTextSelection({ from, to: from + text.length })
         .setLink({
           href,
@@ -601,20 +671,6 @@ export default function ArticleRichTextEditor({
       .run();
   }
 
-  function getActiveCalloutVariant(): CalloutVariant {
-    if (!editor) return "info";
-
-    const calloutPos = findActiveNodePos(editor, "callout");
-    const activeNode = calloutPos !== null ? editor.state.doc.nodeAt(calloutPos) : null;
-    const variant = String(activeNode?.attrs?.variant ?? "info");
-
-    if (variant === "success" || variant === "warning") {
-      return variant;
-    }
-
-    return "info";
-  }
-
   function updateCalloutVariant(variant: CalloutVariant) {
     if (!editor) return;
 
@@ -654,13 +710,15 @@ export default function ArticleRichTextEditor({
     editor.view.dispatch(transaction);
   }
 
-  const headingValue = editor.isActive("heading", { level: 1 })
-    ? "h1"
-    : editor.isActive("heading", { level: 2 })
-    ? "h2"
-    : editor.isActive("heading", { level: 3 })
-    ? "h3"
-    : "paragraph";
+  const { heading, inTable, inCallout, listItem } = toolbarState;
+  const headingValue = heading ? `h${heading}` : "paragraph";
+  const marks = [
+    { name: "bold", label: "Tebal", icon: <BoldOutlined />, toggle: () => editor.chain().focus().toggleBold().run() },
+    { name: "italic", label: "Miring", icon: <ItalicOutlined />, toggle: () => editor.chain().focus().toggleItalic().run() },
+    { name: "underline", label: "Garis bawah", icon: <UnderlineOutlined />, toggle: () => editor.chain().focus().toggleUnderline().run() },
+    { name: "strike", label: "Coret", icon: <StrikethroughOutlined />, toggle: () => editor.chain().focus().toggleStrike().run() },
+    { name: "highlight", label: "Sorot teks", icon: <BgColorsOutlined />, toggle: () => editor.chain().focus().toggleHighlight().run() },
+  ] as const;
 
   return (
     <>
@@ -679,7 +737,7 @@ export default function ArticleRichTextEditor({
         ref={imageInputRef}
         type="file"
         accept="image/*"
-        className="hidden"
+        style={{ display: "none" }}
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
@@ -690,7 +748,7 @@ export default function ArticleRichTextEditor({
         ref={pdfInputRef}
         type="file"
         accept="application/pdf,.pdf"
-        className="hidden"
+        style={{ display: "none" }}
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) {
@@ -699,257 +757,277 @@ export default function ArticleRichTextEditor({
         }}
       />
 
-      <div className="smartmaps-article-editor-shell rounded-[18px] border border-slate-200 bg-white">
-        <div className="smartmaps-article-editor-toolbar flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2.5">
-          <ToolbarButton
-            title="Undo"
-            disabled={disabled || !editor.can().chain().focus().undo().run()}
-            onClick={() => editor.chain().focus().undo().run()}
-            icon={<UndoOutlined />}
-          />
-          <ToolbarButton
-            title="Redo"
-            disabled={disabled || !editor.can().chain().focus().redo().run()}
-            onClick={() => editor.chain().focus().redo().run()}
-            icon={<RedoOutlined />}
-          />
-
-          <Select
-            size="small"
-            value={headingValue}
-            style={{ width: 120 }}
-            disabled={disabled}
-            onChange={(nextValue) => {
-              const chain = editor.chain().focus();
-
-              if (nextValue === "paragraph") chain.setParagraph().run();
-              if (nextValue === "h1") chain.setHeading({ level: 1 }).run();
-              if (nextValue === "h2") chain.setHeading({ level: 2 }).run();
-              if (nextValue === "h3") chain.setHeading({ level: 3 }).run();
-            }}
-            options={[
-              { value: "paragraph", label: "Paragraf" },
-              { value: "h1", label: "Judul 1" },
-              { value: "h2", label: "Judul 2" },
-              { value: "h3", label: "Judul 3" },
-            ]}
-          />
-
-          <ToolbarButton
-            title="Bold"
-            disabled={disabled}
-            active={editor.isActive("bold")}
-            onClick={() => editor.chain().focus().toggleBold().run()}
-            icon={<BoldOutlined />}
-          />
-          <ToolbarButton
-            title="Italic"
-            disabled={disabled}
-            active={editor.isActive("italic")}
-            onClick={() => editor.chain().focus().toggleItalic().run()}
-            icon={<ItalicOutlined />}
-          />
-          <ToolbarButton
-            title="Underline"
-            disabled={disabled}
-            active={editor.isActive("underline")}
-            onClick={() => editor.chain().focus().toggleUnderline().run()}
-            icon={<UnderlineOutlined />}
-          />
-          <ToolbarButton
-            title="Tautan"
-            disabled={disabled}
-            active={editor.isActive("link")}
-            onClick={openLinkModal}
-            icon={<LinkOutlined />}
-          />
-          <ToolbarButton
-            title="Blockquote"
-            disabled={disabled}
-            active={editor.isActive("blockquote")}
-            onClick={() => editor.chain().focus().toggleBlockquote().run()}
-            icon={<QuoteIcon />}
-          />
-          <ToolbarButton
-            title="Callout"
-            disabled={disabled}
-            active={editor.isActive("callout")}
-            onClick={() => insertCallout()}
-            icon={<BgColorsOutlined />}
-          />
-          {editor.isActive("callout") ? (
-            <>
-              <Select
-                size="small"
-                value={getActiveCalloutVariant()}
-                style={{ width: 112 }}
-                disabled={disabled}
-                onChange={(nextValue) => updateCalloutVariant(nextValue as CalloutVariant)}
-                options={[
-                  { value: "info", label: "Info" },
-                  { value: "success", label: "Sukses" },
-                  { value: "warning", label: "Penting" },
-                ]}
-              />
-              <Button
-                size="small"
-                danger
-                disabled={disabled}
-                onClick={removeActiveCallout}
-              >
-                Lepas
-              </Button>
-            </>
-          ) : null}
-          <ToolbarButton
-            title="Rata kiri"
-            disabled={disabled}
-            active={editor.isActive({ textAlign: "left" })}
-            onClick={() => editor.chain().focus().setTextAlign("left").run()}
-            icon={<AlignLeftOutlined />}
-          />
-          <ToolbarButton
-            title="Rata tengah"
-            disabled={disabled}
-            active={editor.isActive({ textAlign: "center" })}
-            onClick={() => editor.chain().focus().setTextAlign("center").run()}
-            icon={<AlignCenterOutlined />}
-          />
-          <ToolbarButton
-            title="Rata kanan"
-            disabled={disabled}
-            active={editor.isActive({ textAlign: "right" })}
-            onClick={() => editor.chain().focus().setTextAlign("right").run()}
-            icon={<AlignRightOutlined />}
-          />
-          <ToolbarButton
-            title="Rata kiri-kanan"
-            disabled={disabled}
-            active={editor.isActive({ textAlign: "justify" })}
-            onClick={() => editor.chain().focus().setTextAlign("justify").run()}
-            icon={<AlignJustifyIcon />}
-          />
-          <ToolbarButton
-            title="Bullet list"
-            disabled={disabled}
-            active={editor.isActive("bulletList")}
-            onClick={() => editor.chain().focus().toggleBulletList().run()}
-            icon={<UnorderedListOutlined />}
-          />
-          <ToolbarButton
-            title="Ordered list"
-            disabled={disabled}
-            active={editor.isActive("orderedList")}
-            onClick={() => editor.chain().focus().toggleOrderedList().run()}
-            icon={<OrderedListOutlined />}
-          />
-          <ToolbarButton
-            title="Upload gambar"
-            disabled={disabled || Boolean(imageFile)}
-            onClick={() => imageInputRef.current?.click()}
-            icon={<PictureOutlined />}
-          />
-          <ToolbarButton
-            title="Sisipkan PDF"
-            disabled={disabled || isUploadingPdf}
-            onClick={() => {
-              pdfUploadModeRef.current = "insert";
-              pdfInputRef.current?.click();
-            }}
-            icon={<FilePdfOutlined />}
-          />
-          {isPdfSelected ? (
-            <>
+      <div className="smartmaps-article-editor-shell">
+        <div className="smartmaps-article-editor-toolbar" role="group" aria-label="Alat penulisan">
+          <div className="smartmaps-article-tool-row">
+            <ToolbarGroup label="Riwayat dan struktur teks">
               <ToolbarButton
-                title="Detail PDF"
-                disabled={disabled}
-                active={isPdfMetaModalOpen}
-                onClick={openPdfMetaModal}
-                icon={<EditOutlined />}
+                title="Urungkan"
+                disabled={disabled || !toolbarState.canUndo}
+                onClick={() => editor.chain().focus().undo().run()}
+                icon={<UndoOutlined />}
               />
-              <Button
-                size="small"
+              <ToolbarButton
+                title="Ulangi"
+                disabled={disabled || !toolbarState.canRedo}
+                onClick={() => editor.chain().focus().redo().run()}
+                icon={<RedoOutlined />}
+              />
+              <select
+                className="smartmaps-article-style-select"
+                aria-label="Gaya paragraf"
+                value={headingValue}
+                disabled={disabled}
+                onChange={(event) => {
+                  const chain = editor.chain().focus();
+                  switch (event.currentTarget.value) {
+                    case "h1": chain.setHeading({ level: 1 }).run(); break;
+                    case "h2": chain.setHeading({ level: 2 }).run(); break;
+                    case "h3": chain.setHeading({ level: 3 }).run(); break;
+                    default: chain.setParagraph().run();
+                  }
+                }}
+              >
+                <option value="paragraph">Paragraf</option>
+                <option value="h1">Judul 1</option>
+                <option value="h2">Judul 2</option>
+                <option value="h3">Judul 3</option>
+              </select>
+            </ToolbarGroup>
+
+            <ToolbarGroup label="Format teks">
+              {marks.map((mark) => (
+                <ToolbarButton
+                  key={mark.name}
+                  title={mark.label}
+                  disabled={disabled}
+                  active={toolbarState[mark.name]}
+                  onClick={mark.toggle}
+                  icon={mark.icon}
+                />
+              ))}
+              <ToolbarButton
+                title="Tautan"
+                disabled={disabled}
+                active={toolbarState.link}
+                onClick={openLinkModal}
+                icon={<LinkOutlined />}
+              />
+              <ToolbarButton
+                title="Bersihkan format"
+                disabled={disabled}
+                onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().unsetTextAlign().run()}
+                icon={<ClearOutlined />}
+              />
+            </ToolbarGroup>
+
+            <ToolbarGroup label="Perataan">
+              {alignments.map(({ value, label, icon }) => (
+                <ToolbarButton
+                  key={value}
+                  title={label}
+                  disabled={disabled}
+                  active={toolbarState.alignment === value}
+                  onClick={() => editor.chain().focus().setTextAlign(value).run()}
+                  icon={icon}
+                />
+              ))}
+            </ToolbarGroup>
+
+            <ToolbarGroup label="Daftar dan inden">
+              <ToolbarButton
+                title="Daftar poin"
+                disabled={disabled}
+                active={toolbarState.bulletList}
+                onClick={() => editor.chain().focus().toggleBulletList().run()}
+                icon={<UnorderedListOutlined />}
+              />
+              <ToolbarButton
+                title="Daftar nomor"
+                disabled={disabled}
+                active={toolbarState.orderedList}
+                onClick={() => editor.chain().focus().toggleOrderedList().run()}
+                icon={<OrderedListOutlined />}
+              />
+              <ToolbarButton
+                title="Checklist"
+                disabled={disabled}
+                active={listItem === "taskItem"}
+                onClick={() => editor.chain().focus().toggleTaskList().run()}
+                icon={<CheckSquareOutlined />}
+              />
+              <ToolbarButton
+                title="Kurangi inden"
+                disabled={disabled || !toolbarState.canOutdent}
+                onClick={() => editor.chain().focus().liftListItem(listItem).run()}
+                icon={<MenuFoldOutlined />}
+              />
+              <ToolbarButton
+                title="Tambah inden"
+                disabled={disabled || !toolbarState.canIndent}
+                onClick={() => editor.chain().focus().sinkListItem(listItem).run()}
+                icon={<MenuUnfoldOutlined />}
+              />
+            </ToolbarGroup>
+          </div>
+
+          <div className="smartmaps-article-tool-row">
+            <ToolbarGroup label="Sisipkan media dan tabel">
+              <ToolbarButton
+                title="Upload gambar"
+                disabled={disabled || Boolean(imageFile)}
+                onClick={() => imageInputRef.current?.click()}
+                icon={<PictureOutlined />}
+              >
+                Gambar
+              </ToolbarButton>
+              <ToolbarButton
+                title="Sisipkan PDF"
                 disabled={disabled || isUploadingPdf}
-                onClick={replaceSelectedPdf}
+                onClick={() => {
+                  pdfUploadModeRef.current = "insert";
+                  pdfInputRef.current?.click();
+                }}
+                icon={<FilePdfOutlined />}
               >
-                Ganti PDF
-              </Button>
-              <Button
-                size="small"
-                danger
+                PDF
+              </ToolbarButton>
+              <ToolbarButton
+                title="Sisipkan tabel"
+                disabled={disabled || inTable}
+                onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+                icon={<TableOutlined />}
+              >
+                Tabel
+              </ToolbarButton>
+            </ToolbarGroup>
+
+            <ToolbarGroup label="Sisipkan blok">
+              <ToolbarButton
+                title="Kutipan"
                 disabled={disabled}
-                onClick={removeSelectedPdf}
-                icon={<DeleteOutlined />}
+                active={toolbarState.blockquote}
+                onClick={() => editor.chain().focus().toggleBlockquote().run()}
+                icon={<QuoteIcon />}
               >
-                Hapus PDF
-              </Button>
-            </>
+                Kutipan
+              </ToolbarButton>
+              <ToolbarButton
+                title="Blok informasi"
+                disabled={disabled}
+                active={inCallout}
+                onClick={() => insertCallout()}
+                icon={<BgColorsOutlined />}
+              >
+                Blok info
+              </ToolbarButton>
+              <ToolbarButton
+                title="Blok kode"
+                disabled={disabled}
+                active={toolbarState.codeBlock}
+                onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+                icon={<CodeOutlined />}
+              />
+              <ToolbarButton
+                title="Garis pemisah"
+                disabled={disabled}
+                onClick={() => editor.chain().focus().setHorizontalRule().run()}
+                icon={<MinusOutlined />}
+              />
+            </ToolbarGroup>
+          </div>
+
+          {inTable || isImageSelected || isPdfSelected || inCallout ? (
+            <div className="smartmaps-article-tool-row smartmaps-article-tool-context">
+              {inTable ? (
+                <ToolbarGroup label="Ubah tabel">
+                  <Button size="small" aria-label="Baris" disabled={disabled} icon={<PlusOutlined aria-hidden />}
+                    onClick={() => editor.chain().focus().addRowAfter().run()}>
+                    Baris
+                  </Button>
+                  <Button size="small" aria-label="Kolom" disabled={disabled} icon={<PlusOutlined aria-hidden />}
+                    onClick={() => editor.chain().focus().addColumnAfter().run()}>
+                    Kolom
+                  </Button>
+                  <Dropdown
+                    trigger={["click"]}
+                    menu={{ items: [
+                      { key: "header", label: "Alihkan baris judul", onClick: () => editor.chain().focus().toggleHeaderRow().run() },
+                      { key: "merge", label: "Gabungkan sel", disabled: !toolbarState.canMerge, onClick: () => editor.chain().focus().mergeCells().run() },
+                      { key: "split", label: "Pisahkan sel", disabled: !toolbarState.canSplit, onClick: () => editor.chain().focus().splitCell().run() },
+                      { type: "divider" },
+                      { key: "row", label: "Hapus baris", danger: true, onClick: () => editor.chain().focus().deleteRow().run() },
+                      { key: "column", label: "Hapus kolom", danger: true, onClick: () => editor.chain().focus().deleteColumn().run() },
+                      { key: "table", label: "Hapus tabel", danger: true, onClick: () => editor.chain().focus().deleteTable().run() },
+                    ] }}
+                  >
+                    <Button size="small" aria-label="Opsi tabel" disabled={disabled} icon={<DownOutlined aria-hidden />} iconPlacement="end">Opsi tabel</Button>
+                  </Dropdown>
+                </ToolbarGroup>
+              ) : null}
+              {isImageSelected ? (
+                <ToolbarGroup label="Ubah gambar">
+                  <ToolbarButton
+                    title="Caption gambar"
+                    disabled={disabled}
+                    active={isCaptionModalOpen}
+                    onClick={openCaptionModal}
+                    icon={<EditOutlined />}
+                  >
+                    Caption gambar
+                  </ToolbarButton>
+                </ToolbarGroup>
+              ) : null}
+              {isPdfSelected ? (
+                <ToolbarGroup label="Ubah PDF">
+                  <Button size="small" disabled={disabled} onClick={openPdfMetaModal}>Detail PDF</Button>
+                  <Button size="small" disabled={disabled || isUploadingPdf} onClick={replaceSelectedPdf}>Ganti PDF</Button>
+                  <Button size="small" danger disabled={disabled} onClick={removeSelectedPdf}>Hapus PDF</Button>
+                </ToolbarGroup>
+              ) : null}
+              {inCallout ? (
+                <ToolbarGroup label="Ubah blok informasi">
+                  <Select
+                    aria-label="Jenis blok informasi"
+                    size="small"
+                    value={toolbarState.calloutVariant}
+                    style={{ width: 108 }}
+                    disabled={disabled}
+                    onChange={updateCalloutVariant}
+                    options={[
+                      { value: "info", label: "Info" },
+                      { value: "success", label: "Sukses" },
+                      { value: "warning", label: "Penting" },
+                    ]}
+                  />
+                  <Button size="small" danger disabled={disabled} onClick={removeActiveCallout}>Lepas blok</Button>
+                </ToolbarGroup>
+              ) : null}
+            </div>
           ) : null}
-          <ToolbarButton
-            title="Tabel"
-            disabled={disabled}
-            active={editor.isActive("table")}
-            onClick={() =>
-              editor
-                .chain()
-                .focus()
-                .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-                .run()
-            }
-            icon={<TableOutlined />}
-          />
-          {editor.isActive("table") ? (
-            <>
-              <Button
-                size="small"
-                disabled={disabled}
-                icon={<PlusOutlined />}
-                onClick={() => editor.chain().focus().addRowAfter().run()}
-              >
-                Baris
-              </Button>
-              <Button
-                size="small"
-                disabled={disabled}
-                icon={<PlusOutlined />}
-                onClick={() => editor.chain().focus().addColumnAfter().run()}
-              >
-                Kolom
-              </Button>
-              <Button
-                size="small"
-                disabled={disabled}
-                onClick={() => editor.chain().focus().toggleHeaderRow().run()}
-              >
-                Header
-              </Button>
-              <Button
-                size="small"
-                danger
-                disabled={disabled}
-                icon={<DeleteOutlined />}
-                onClick={() => editor.chain().focus().deleteTable().run()}
-              >
-                Hapus
-              </Button>
-            </>
-          ) : null}
-          <ToolbarButton
-            title="Caption gambar"
-            disabled={disabled || !isImageSelected}
-            active={isCaptionModalOpen}
-            onClick={openCaptionModal}
-            icon={<EditOutlined />}
-          />
-          <ToolbarButton
-            title="Clear formatting"
-            disabled={disabled}
-            onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
-            icon={<ClearOutlined />}
-          />
         </div>
 
         <div className="smartmaps-article-editor-body">
+          {!disabled ? (
+            <BubbleMenu
+              editor={editor}
+              updateDelay={0}
+              options={selectionMenuOptions}
+              className="smartmaps-article-bubble"
+              aria-label="Format teks terpilih"
+            >
+              {marks.filter((mark) => mark.name !== "strike").map((mark) => (
+                <ToolbarButton
+                  key={mark.name}
+                  title={mark.label}
+                  active={toolbarState[mark.name]}
+                  onClick={mark.toggle}
+                  icon={mark.icon}
+                />
+              ))}
+              <ToolbarButton title="Tautan" active={toolbarState.link} onClick={openLinkModal} icon={<LinkOutlined />} />
+            </BubbleMenu>
+          ) : null}
           <EditorContent editor={editor} />
         </div>
       </div>
@@ -1011,7 +1089,7 @@ export default function ArticleRichTextEditor({
         onCancel={closeLinkModal}
         onOk={saveLink}
         footer={[
-          editor.isActive("link") ? (
+          toolbarState.link ? (
             <Button key="unlink" danger onClick={removeLink}>
               Hapus tautan
             </Button>
@@ -1044,7 +1122,7 @@ export default function ArticleRichTextEditor({
         .smartmaps-article-editor-content h3 {
           margin: 1.1rem 0 0.65rem;
           font-weight: 700;
-          color: #0f172a;
+          color: var(--foreground);
           line-height: 1.3;
         }
         .smartmaps-article-editor-content h1 {

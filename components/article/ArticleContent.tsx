@@ -59,6 +59,7 @@ function escapeTextValue(value: string) {
 function linkifyPlainUrls(html: string) {
   const parts = html.split(/(<[^>]+>)/g);
   let anchorDepth = 0;
+  let codeDepth = 0;
 
   return parts
     .map((part) => {
@@ -72,11 +73,13 @@ function linkifyPlainUrls(html: string) {
         if (/^<\/a/i.test(part)) {
           anchorDepth = Math.max(0, anchorDepth - 1);
         }
+        if (/^<code\b/i.test(part)) codeDepth += 1;
+        if (/^<\/code\b/i.test(part)) codeDepth = Math.max(0, codeDepth - 1);
 
         return part;
       }
 
-      if (anchorDepth > 0) {
+      if (anchorDepth > 0 || codeDepth > 0) {
         return part;
       }
 
@@ -165,7 +168,7 @@ function wrapConsecutiveImagesInGallery(html: string) {
 export default function ArticleContent({ html }: ArticleContentProps) {
   const normalizedHtml = renderPdfEmbeds(
     wrapConsecutiveImagesInGallery(linkifyPlainUrls(resolveInlineImageSources(html)))
-  );
+  ).replace(/<input type="checkbox"(?=\s|>)/gi, '<input type="checkbox" disabled');
 
   return (
     <div

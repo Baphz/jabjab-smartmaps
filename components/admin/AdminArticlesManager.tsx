@@ -123,6 +123,7 @@ export default function AdminArticlesManager({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const watchedIsGlobal = Form.useWatch("isGlobal", form) ?? false;
   const watchedLabId = Form.useWatch("labId", form);
+  const watchedIsPublished = Form.useWatch("isPublished", form) ?? true;
 
   const formDefaults = useMemo<ArticleFormValue>(
     () => ({
@@ -358,13 +359,23 @@ export default function AdminArticlesManager({
       </Card>
 
       <Modal
-        className="smartmaps-admin-modal"
+        className="smartmaps-admin-modal smartmaps-article-modal"
+        classNames={{
+          container: "smartmaps-article-modal-container",
+          header: "smartmaps-article-modal-header",
+          body: "smartmaps-article-modal-body",
+          footer: "smartmaps-article-modal-footer",
+        }}
+        centered
         open={isEditorOpen}
         onCancel={closeEditor}
+        closable={!isSubmitting}
+        keyboard={!isSubmitting}
+        mask={{ closable: false }}
         title={editingId ? "Edit artikel" : "Artikel baru"}
-        width={1120}
+        width={1160}
         footer={[
-          <Button key="cancel" onClick={closeEditor}>
+          <Button key="cancel" disabled={isSubmitting} onClick={closeEditor}>
             Batal
           </Button>,
           <Button
@@ -373,56 +384,63 @@ export default function AdminArticlesManager({
             loading={isSubmitting}
             onClick={() => form.submit()}
           >
-            {editingId ? "Simpan" : "Terbitkan"}
+            {editingId ? "Simpan perubahan" : watchedIsPublished ? "Terbitkan" : "Simpan draf"}
           </Button>,
         ]}
       >
         <Form
-          className="smartmaps-admin-form"
+          className="smartmaps-admin-form smartmaps-article-form"
           form={form}
           layout="vertical"
           initialValues={formDefaults}
           onFinish={handleSubmit}
           requiredMark={false}
+          scrollToFirstError={{ focus: true }}
         >
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="space-y-3">
-              <div className="grid gap-3 md:grid-cols-2">
+          <div className="smartmaps-article-form-overview">
+            <div className="smartmaps-article-form-details">
+              <FormItem
+                label="Judul"
+                name="title"
+                rules={[{ required: true, message: "Judul wajib diisi." }]}
+              >
+                <Input size="large" placeholder="Judul artikel" />
+              </FormItem>
+
+              <FormItem label="Ringkasan" name="excerpt">
+                <InputTextArea
+                  autoSize={{ minRows: 2, maxRows: 4 }}
+                  placeholder="Ringkasan singkat untuk daftar artikel"
+                />
+              </FormItem>
+
+              <div className="smartmaps-article-form-settings">
                 {canManageAllLabs ? (
                   <FormItem label="Cakupan" name="isGlobal" valuePropName="checked">
-                    <Switch checkedChildren="Global" unCheckedChildren="Per Lab" />
+                    <Switch aria-label="Cakupan global" checkedChildren="Global" unCheckedChildren="Per Lab" />
                   </FormItem>
+                ) : null}
+
+                {canManageAllLabs ? (
+                  !watchedIsGlobal ? (
+                    <FormItem
+                      label="Lab"
+                      name="labId"
+                      className="smartmaps-article-form-lab"
+                      rules={[{ required: true, message: "Pilih laboratorium." }]}
+                    >
+                      <Select
+                        options={labs}
+                        placeholder="Pilih laboratorium"
+                        showSearch={{ optionFilterProp: "label" }}
+                      />
+                    </FormItem>
+                  ) : null
                 ) : (
-                  <FormItem label="Lab">
+                  <FormItem label="Lab" className="smartmaps-article-form-lab">
                     <Input value={fixedLabLabel ?? "-"} disabled />
                   </FormItem>
                 )}
-
-                {canManageAllLabs && !watchedIsGlobal ? (
-                  <FormItem
-                    label="Lab"
-                    name="labId"
-                    rules={[{ required: true, message: "Pilih laboratorium." }]}
-                  >
-                    <Select
-                      options={labs}
-                      placeholder="Pilih laboratorium"
-                      showSearch
-                      optionFilterProp="label"
-                    />
-                  </FormItem>
-                ) : canManageAllLabs ? (
-                  <div />
-                ) : null}
-
-                <FormItem
-                  label="Judul"
-                  name="title"
-                  className="md:col-span-2"
-                  rules={[{ required: true, message: "Judul wajib diisi." }]}
-                >
-                  <Input placeholder="Judul artikel" />
-                </FormItem>
 
                 <FormItem
                   label="Tanggal terbit"
@@ -432,51 +450,39 @@ export default function AdminArticlesManager({
                   <Input type="date" />
                 </FormItem>
 
-                <FormItem label="Publik" name="isPublished" valuePropName="checked">
-                  <Switch checkedChildren="Publik" unCheckedChildren="Draft" />
-                </FormItem>
-
-                <FormItem label="Ringkasan" name="excerpt" className="md:col-span-2">
-                  <InputTextArea
-                    rows={3}
-                    placeholder="Ringkasan singkat untuk daftar artikel"
-                  />
+                <FormItem label="Status" name="isPublished" valuePropName="checked">
+                  <Switch aria-label="Status publikasi" checkedChildren="Publik" unCheckedChildren="Draf" />
                 </FormItem>
               </div>
-
-              <FormItem
-                label="Isi artikel"
-                name="contentHtml"
-                rules={[
-                  {
-                    validator: async (_rule, value) => {
-                      if (stripEditorHtml(String(value ?? ""))) {
-                        return;
-                      }
-
-                      throw new Error("Isi artikel wajib diisi.");
-                    },
-                  },
-                ]}
-              >
-                <ArticleRichTextEditor
-                  placeholder="Tulis isi artikel untuk dibaca publik."
-                  uploadLabId={effectiveUploadLabId}
-                />
-              </FormItem>
             </div>
 
-            <div className="space-y-3">
-              <FormItem label="Thumbnail / Cover" name="coverImageUrl">
-                <ImageUploadField
-                  kind="article-cover"
-                  bucket="article"
-                  labId={effectiveUploadLabId}
-                  title="Cover artikel"
-                />
-              </FormItem>
-            </div>
+            <FormItem label="Cover artikel" name="coverImageUrl">
+              <ImageUploadField
+                kind="article-cover"
+                bucket="article"
+                labId={effectiveUploadLabId}
+                title="Cover artikel"
+              />
+            </FormItem>
           </div>
+
+          <FormItem
+            label="Isi artikel"
+            name="contentHtml"
+            rules={[
+              {
+                validator: async (_rule, value) => {
+                  if (stripEditorHtml(String(value ?? ""))) return;
+                  throw new Error("Isi artikel wajib diisi.");
+                },
+              },
+            ]}
+          >
+            <ArticleRichTextEditor
+              placeholder="Tulis isi artikel untuk dibaca publik."
+              uploadLabId={effectiveUploadLabId}
+            />
+          </FormItem>
         </Form>
       </Modal>
     </>
