@@ -7,9 +7,11 @@ import { deleteFridaySession, saveFridaySession } from "@/app/admin/jumat-berbag
 import { formatDateKey, formatMediumDate } from "@/lib/activity-calendar";
 import { normalizeMaterialUrl, normalizeZoomUrl, type FridayScheduleItem } from "@/lib/friday-schedule";
 
-type ScheduleValues = Omit<FridayScheduleItem, "id" | "material" | "materialUrl"> & {
+type ScheduleValues = Omit<FridayScheduleItem, "id" | "material" | "materialUrl" | "zoomMeetingId" | "zoomPasscode"> & {
   material?: string;
   materialUrl?: string;
+  zoomMeetingId?: string;
+  zoomPasscode?: string;
 };
 
 export default function AdminFridaySchedule({ schedule }: { schedule: FridayScheduleItem[] }) {
@@ -20,7 +22,13 @@ export default function AdminFridaySchedule({ schedule }: { schedule: FridaySche
 
   function openEditor(item?: FridayScheduleItem) {
     const defaults = item
-      ? { ...item, material: item.material ?? "", materialUrl: item.materialUrl ?? "" }
+      ? {
+        ...item,
+        material: item.material ?? "",
+        materialUrl: item.materialUrl ?? "",
+        zoomMeetingId: item.zoomMeetingId ?? "",
+        zoomPasscode: item.zoomPasscode ?? "",
+      }
       : { date: formatDateKey(new Date()), topic: "", material: "", materialUrl: "", zoomUrl: "", isPublished: false };
     setEditor({ id: item?.id, defaults });
   }
@@ -160,6 +168,14 @@ export default function AdminFridaySchedule({ schedule }: { schedule: FridaySche
           >
             <Input type="url" placeholder="https://…zoom.us/j/…" />
           </Form.Item>
+          <div className="grid gap-x-3 sm:grid-cols-2">
+            <Form.Item name="zoomMeetingId" label="Meeting ID Zoom">
+              <Input inputMode="numeric" maxLength={24} placeholder="Opsional" />
+            </Form.Item>
+            <Form.Item name="zoomPasscode" label="Passcode Zoom" extra="Tampil di Beranda pada hari sesi.">
+              <Input autoComplete="off" maxLength={64} placeholder="Opsional" />
+            </Form.Item>
+          </div>
           <Form.Item
             name="materialUrl"
             label="Tautan materi"

@@ -50,6 +50,12 @@ export default function FridaySchedule({ items, todayKey }: { items: PublicFrida
                       {link.kind === "zoom" ? <><VideoCameraOutlined aria-hidden /> Buka Zoom</> : <><FileTextOutlined aria-hidden /> Buka materi</>}
                     </a>
                   ) : null}
+                  {link?.kind === "zoom" && (link.meetingId || link.passcode) ? (
+                    <dl className="mt-2 space-y-1 text-sm">
+                      {link.meetingId ? <div><dt className="inline">Meeting ID </dt><dd className="inline break-words font-semibold">{link.meetingId}</dd></div> : null}
+                      {link.passcode ? <div><dt className="inline">Passcode </dt><dd className="inline break-words font-semibold">{link.passcode}</dd></div> : null}
+                    </dl>
+                  ) : null}
                 </div>
               </article>
             );

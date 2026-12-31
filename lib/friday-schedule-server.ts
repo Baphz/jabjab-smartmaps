@@ -18,6 +18,8 @@ function serializeFridaySession(item: Omit<FridayScheduleItem, "date"> & { date:
     material: item.material,
     materialUrl: item.materialUrl,
     zoomUrl: item.zoomUrl,
+    zoomMeetingId: item.zoomMeetingId,
+    zoomPasscode: item.zoomPasscode,
     isPublished: item.isPublished,
   };
 }
@@ -30,7 +32,7 @@ const readPublishedFridaySchedule = unstable_cache(
     });
     return rows.map(serializeFridaySession);
   },
-  ["public-friday-schedule-with-material"],
+  ["public-friday-schedule-with-zoom-details"],
   { tags: [PUBLIC_HOME_TAG], revalidate: 300 }
 );
 

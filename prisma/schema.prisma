@@ -165,15 +165,17 @@ model OrganizationStructure {
 }
 
 model FridayKnowledgeSession {
-  id          String   @id @default(cuid())
-  date        DateTime @db.Date
-  topic       String
-  material    String?
-  materialUrl String?
-  zoomUrl     String
-  isPublished Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String   @id @default(cuid())
+  date          DateTime @db.Date
+  topic         String
+  material      String?
+  materialUrl   String?
+  zoomUrl       String
+  zoomMeetingId String?
+  zoomPasscode  String?
+  isPublished   Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([isPublished, date])
 }

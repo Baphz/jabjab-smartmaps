@@ -7,11 +7,16 @@ export type FridayScheduleItem = {
   material: string | null;
   materialUrl: string | null;
   zoomUrl: string;
+  zoomMeetingId: string | null;
+  zoomPasscode: string | null;
   isPublished: boolean;
 };
 
 export type PublicFridayScheduleItem = Pick<FridayScheduleItem, "id" | "date" | "topic" | "material"> & {
-  link: { kind: "zoom" | "material"; url: string } | null;
+  link:
+    | { kind: "zoom"; url: string; meetingId: string | null; passcode: string | null }
+    | { kind: "material"; url: string }
+    | null;
 };
 
 function parseHttpsUrl(input: unknown) {
@@ -43,7 +48,14 @@ export function toPublicFridaySession(item: FridayScheduleItem, todayKey: string
   let link: PublicFridayScheduleItem["link"] = null;
   if (date === todayKey) {
     const url = normalizeZoomUrl(item.zoomUrl);
-    if (url) link = { kind: "zoom", url };
+    if (url) {
+      link = {
+        kind: "zoom",
+        url,
+        meetingId: item.zoomMeetingId,
+        passcode: item.zoomPasscode,
+      };
+    }
   } else if (date < todayKey) {
     const url = normalizeMaterialUrl(item.materialUrl);
     if (url) link = { kind: "material", url };

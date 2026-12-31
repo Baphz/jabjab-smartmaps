@@ -34,6 +34,8 @@ export async function saveFridaySession(input: {
   material?: string;
   materialUrl?: string;
   zoomUrl: string;
+  zoomMeetingId?: string;
+  zoomPasscode?: string;
   isPublished: boolean;
 }) {
   await requireAdminPageAccess();
@@ -45,14 +47,29 @@ export async function saveFridaySession(input: {
   const materialLink = typeof input?.materialUrl === "string" ? input.materialUrl.trim() : "";
   const materialUrl = normalizeMaterialUrl(materialLink);
   const zoomUrl = normalizeZoomUrl(input?.zoomUrl);
+  const zoomMeetingId = typeof input?.zoomMeetingId === "string" ? input.zoomMeetingId.trim() : "";
+  const zoomPasscode = typeof input?.zoomPasscode === "string" ? input.zoomPasscode.trim() : "";
 
   if (!date || date.toISOString().slice(0, 10) !== dateKey) return { error: "Tanggal tidak valid." };
   if (!topic || topic.length > 180) return { error: "Isi tema dengan maksimal 180 karakter." };
   if (material.length > 1500) return { error: "Materi maksimal 1.500 karakter." };
   if (!zoomUrl || zoomUrl.length > 2048) return { error: "Masukkan tautan Zoom HTTPS yang valid." };
   if (materialLink && !materialUrl) return { error: "Masukkan tautan materi HTTPS yang valid." };
+  if (zoomMeetingId && (zoomMeetingId.length > 24 || !/^\d+(?:[ -]\d+)*$/.test(zoomMeetingId))) {
+    return { error: "Meeting ID hanya boleh berisi angka, spasi, atau tanda hubung." };
+  }
+  if (zoomPasscode.length > 64) return { error: "Passcode Zoom maksimal 64 karakter." };
 
-  const data = { date, topic, material: material || null, materialUrl, zoomUrl, isPublished: input.isPublished === true };
+  const data = {
+    date,
+    topic,
+    material: material || null,
+    materialUrl,
+    zoomUrl,
+    zoomMeetingId: zoomMeetingId || null,
+    zoomPasscode: zoomPasscode || null,
+    isPublished: input.isPublished === true,
+  };
   try {
     if (typeof input.id === "string" && input.id) {
       await prisma.fridayKnowledgeSession.update({ where: { id: input.id }, data });
