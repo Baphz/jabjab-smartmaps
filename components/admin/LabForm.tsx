@@ -534,7 +534,7 @@ export default function LabForm({ initialData }: LabFormProps) {
         message: isEdit ? "Perubahan disimpan" : "Laboratorium ditambahkan",
         description: "Data laboratorium berhasil disimpan.",
       });
-      router.push("/admin");
+      router.push("/admin/labs");
       router.refresh();
     } catch (err: unknown) {
       const detail =
@@ -901,7 +901,7 @@ export default function LabForm({ initialData }: LabFormProps) {
         </Row>
 
         <div className="flex justify-end gap-2">
-          <Button onClick={() => router.push("/admin")}>Batal</Button>
+          <Button onClick={() => router.push("/admin/labs")}>Batal</Button>
           <Button type="primary" htmlType="submit" loading={isSubmitting}>
             {isSubmitting
               ? isEdit

@@ -1,11 +1,23 @@
+import type { ReactNode } from "react";
+import AdminWorkspaceShell from "@/components/admin/AdminWorkspaceShell";
+import { getAppBranding } from "@/lib/app-branding";
 import { requireDashboardPageAccess } from "@/lib/clerk-auth";
+import "./admin.css";
 
-type AdminLayoutProps = {
-  children: React.ReactNode;
-};
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  const session = await requireDashboardPageAccess();
+  const branding = await getAppBranding();
 
-export default async function AdminLayout({ children }: AdminLayoutProps) {
-  await requireDashboardPageAccess();
-
-  return children;
+  return (
+    <AdminWorkspaceShell
+      isAdmin={session.isAdmin}
+      hasLab={Boolean(session.labId)}
+      labName={session.labName}
+      appName={branding.appName}
+      logoUrl={branding.logoUrl}
+      logoAlt={branding.logoAlt}
+    >
+      {children}
+    </AdminWorkspaceShell>
+  );
 }

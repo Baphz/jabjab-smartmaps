@@ -27,7 +27,7 @@ export default async function AdminEditLabPage({ params }: Params) {
 
   if (!lab) {
     return (
-      <ModalPageLayout title="Data Tidak Ditemukan" backHref="/admin">
+      <ModalPageLayout title="Data Tidak Ditemukan" backHref="/admin/labs">
         <Alert
           type="error"
           showIcon
@@ -65,7 +65,7 @@ export default async function AdminEditLabPage({ params }: Params) {
   };
 
   return (
-    <ModalPageLayout title="Edit Data Laboratorium" backHref="/admin">
+    <ModalPageLayout title="Edit Data Laboratorium" backHref="/admin/labs">
       <LabForm initialData={initial} />
     </ModalPageLayout>
   );

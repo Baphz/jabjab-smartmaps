@@ -5,8 +5,9 @@ import {
   SearchOutlined,
   PushpinOutlined,
   GlobalOutlined,
+  CalendarOutlined,
 } from "@ant-design/icons";
-import { Button, Input } from "antd";
+import { Button, Input, Segmented } from "antd";
 import { useMemo, useRef, useState } from "react";
 import ActivityCalendar from "@/components/activity/ActivityCalendar";
 import UpcomingActivityList from "@/components/activity/UpcomingActivityList";
@@ -42,6 +43,7 @@ type HomeMapAgendaLayoutProps = {
   items: ActivitySourceItem[];
   todayKey: string;
   mapTitle?: string;
+  regionLabel?: string;
   articlesSlot?: React.ReactNode;
 };
 
@@ -80,12 +82,14 @@ export default function HomeMapAgendaLayout({
   items,
   todayKey,
   mapTitle,
+  regionLabel,
   articlesSlot,
 }: HomeMapAgendaLayoutProps) {
   const publicHomeContent = siteContent.publicHome;
   const mapSectionRef = useRef<HTMLElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [mapLayerFilter, setMapLayerFilter] = useState<MapLayerFilter>("all");
+  const [scheduleView, setScheduleView] = useState<"agenda" | "calendar">("agenda");
   const [focusedActivity, setFocusedActivity] = useState<ActivitySourceItem | null>(null);
   const activeAgendaLabIds = useMemo(
     () =>
@@ -104,15 +108,7 @@ export default function HomeMapAgendaLayout({
       ),
     [items, todayKey]
   );
-  const initialSelectedLabId = useMemo(
-    () =>
-      items.find((item) => item.kind === "lab_event" && item.labId && item.endDate >= todayKey)
-        ?.labId ?? null,
-    [items, todayKey]
-  );
-  const [selectedLabId, setSelectedLabId] = useState<string | null>(
-    initialSelectedLabId
-  );
+  const [selectedLabId, setSelectedLabId] = useState<string | null>(null);
   const activeAgendaLabIdSet = useMemo(
     () => new Set(activeAgendaLabIds),
     [activeAgendaLabIds]
@@ -259,16 +255,19 @@ export default function HomeMapAgendaLayout({
 
   return (
     <div className="home-content">
-      <section id="peta" className="home-panel home-map" ref={mapSectionRef}>
+      <section id="peta" className="home-panel home-map" aria-labelledby="home-map-title" ref={mapSectionRef}>
         <div className="home-map-toolbar">
           <div className="home-map-toolbar-main">
             <div className="home-section-heading">
               <span className="home-section-icon" aria-hidden>
                 <GlobalOutlined />
               </span>
-              <h2 className="home-section-title">
-                {mapTitle ?? publicHomeContent.sections.mapTitle}
-              </h2>
+              <div className="min-w-0">
+                <h1 id="home-map-title" className="home-section-title">
+                  {mapTitle ?? publicHomeContent.sections.mapTitle}
+                </h1>
+                {regionLabel ? <p className="home-map-region">{regionLabel}</p> : null}
+              </div>
             </div>
 
             <div className="home-search">
@@ -356,9 +355,21 @@ export default function HomeMapAgendaLayout({
         </div>
       </section>
 
-      <aside className="home-sidebar">
-        <div className="home-sidebar-panels">
-          <section id="kalender" className="home-panel home-calendar">
+      <aside className="home-sidebar" aria-label="Jadwal dan artikel">
+        <section id="kalender" className="home-panel home-schedule" aria-labelledby="home-schedule-title">
+          <div className="home-schedule-header">
+            <div className="home-section-heading">
+              <span className="home-section-icon" aria-hidden><CalendarOutlined /></span>
+              <h2 id="home-schedule-title" className="home-section-title">Jadwal</h2>
+            </div>
+            <Segmented<"agenda" | "calendar">
+              aria-label="Tampilan jadwal"
+              options={[{ label: "Agenda", value: "agenda" }, { label: "Kalender", value: "calendar" }]}
+              value={scheduleView}
+              onChange={setScheduleView}
+            />
+          </div>
+          <div className="home-calendar" hidden={scheduleView !== "calendar"}>
             <ActivityCalendar
               items={items}
               title={publicHomeContent.sidebar.calendarTitle}
@@ -383,15 +394,14 @@ export default function HomeMapAgendaLayout({
               viewMapLabel={publicHomeContent.calendar.viewMapLabel}
               openMapsLabel={siteContent.publicHome.map.labDetail.openMapsLabel}
             />
-          </section>
+          </div>
 
-          <section className="home-panel home-agenda">
+          <div className="home-agenda" hidden={scheduleView !== "agenda"}>
             <UpcomingActivityList
               items={items}
-              title={publicHomeContent.sidebar.agendaTitle}
               description=""
               todayKey={todayKey}
-              limit={4}
+              limit={2}
               compact
               emptyMessage={publicHomeContent.sidebar.emptyAgendaLabel}
               onSelectActivityLocation={handleSelectActivityLocation}
@@ -403,11 +413,10 @@ export default function HomeMapAgendaLayout({
               }
               viewMapLabel={publicHomeContent.calendar.viewMapLabel}
             />
-          </section>
-        </div>
+          </div>
+        </section>
+        {articlesSlot}
       </aside>
-
-      {articlesSlot}
     </div>
   );
 }

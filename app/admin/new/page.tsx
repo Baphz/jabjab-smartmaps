@@ -33,7 +33,7 @@ export default async function AdminNewLabPage() {
   };
 
   return (
-    <ModalPageLayout title="Tambah Laboratorium Baru" backHref="/admin">
+    <ModalPageLayout title="Tambah Laboratorium Baru" backHref="/admin/labs">
       <LabForm initialData={initial} />
     </ModalPageLayout>
   );

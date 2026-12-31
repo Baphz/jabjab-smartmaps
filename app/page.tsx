@@ -1,19 +1,12 @@
 import "./home.css";
 import RecentArticlesSection from "@/components/article/RecentArticlesSection";
-import HomeLanding from "@/components/home/HomeLanding";
+import HomeNavbar from "@/components/home/HomeNavbar";
 import HomeMapAgendaLayout from "@/components/home/HomeMapAgendaLayout";
 import { formatDateKey, getCurrentIndonesiaYear } from "@/lib/activity-calendar";
 import { getPublicHomeData } from "@/lib/public-home";
 import { getAppBranding } from "@/lib/app-branding";
 import { getCurrentClerkSession } from "@/lib/clerk-auth";
 import { siteContent } from "@/lib/site-content";
-
-function matchesProvinceName(value: string | null | undefined, keyword: string) {
-  return String(value ?? "")
-    .trim()
-    .toLowerCase()
-    .includes(keyword.toLowerCase());
-}
 
 export default async function HomePage() {
   const year = getCurrentIndonesiaYear();
@@ -23,36 +16,19 @@ export default async function HomePage() {
     getPublicHomeData(year),
   ]);
   const todayKey = formatDateKey(new Date());
-  const bantenLabCount = labs.filter((lab) =>
-    matchesProvinceName(lab.provinceName, "banten")
-  ).length;
-  const dkiLabCount = labs.filter((lab) =>
-    matchesProvinceName(lab.provinceName, "dki")
-  ).length;
-  const jabarLabCount = labs.filter((lab) =>
-    matchesProvinceName(lab.provinceName, "jawa barat")
-  ).length;
   const publicHomeContent = siteContent.publicHome;
 
   return (
-    <main className="smartmaps-home min-h-screen">
-      <HomeLanding
+    <main id="beranda" className="smartmaps-home min-h-screen">
+      <HomeNavbar
         appName={branding.appName}
         shortName={branding.shortName}
-        title={branding.publicHomeTitle}
-        regionLabel={branding.regionLabel}
         logoUrl={branding.logoUrl}
         logoAlt={branding.logoAlt}
         portalHref={session.canAccessDashboard ? "/admin" : "/login"}
         portalLabel={session.canAccessDashboard
           ? publicHomeContent.toolbar.dashboardLabel
           : publicHomeContent.toolbar.loginLabel}
-        coverage={[
-          { label: "Semua", count: labs.length },
-          { label: "Jawa Barat", count: jabarLabCount },
-          { label: "DKI Jakarta", count: dkiLabCount },
-          { label: "Banten", count: bantenLabCount },
-        ]}
       />
       <div className="home-shell">
         <HomeMapAgendaLayout
@@ -60,6 +36,7 @@ export default async function HomePage() {
           items={items}
           todayKey={todayKey}
           mapTitle={branding.publicMapTitle}
+          regionLabel={branding.regionLabel}
           articlesSlot={
             <RecentArticlesSection
               compact

@@ -1444,17 +1444,11 @@ html.theme-dark .smartmaps-detail-drawer .ant-drawer-content-wrapper {
   background: color-mix(in srgb, var(--surface-amber) 72%, var(--surface-strong)) !important;
 }
 
-/* Keep dashboard columns aligned with the width of their content. */
-.smartmaps-admin-shell {
-  max-width: 78rem;
-  gap: clamp(0.875rem, 1.5vw, 1.25rem);
-}
-
-.smartmaps-admin-metrics,
+/* Calendar and activity overview in the admin workspace. */
 .smartmaps-admin-overview {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
+  gap: 0.85rem;
   align-items: start;
 }
 
@@ -1463,19 +1457,9 @@ html.theme-dark .smartmaps-detail-drawer .ant-drawer-content-wrapper {
   text-align: center;
 }
 
-@media (min-width: 32rem) {
-  .smartmaps-admin-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 62rem) {
-  .smartmaps-admin-metrics {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
+@media (min-width: 67rem) {
   .smartmaps-admin-overview {
-    grid-template-columns: minmax(0, 1fr) clamp(17rem, 27vw, 21rem);
+    grid-template-columns: minmax(0, 1fr) clamp(16rem, 24vw, 22rem);
   }
 }
 
@@ -1533,88 +1517,6 @@ html.theme-dark .smartmaps-detail-drawer .ant-drawer-content-wrapper {
   line-height: 1.45;
   font-weight: 700;
   color: var(--foreground);
-}
-
-.smartmaps-admin-metric {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-radius: 18px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  padding: 12px 14px;
-  box-shadow: var(--panel-shadow);
-}
-
-.smartmaps-admin-metric-label {
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.smartmaps-admin-metric-value {
-  display: inline-flex;
-  min-width: 34px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.smartmaps-admin-metric-slate {
-  background: color-mix(in srgb, var(--surface-muted) 78%, var(--surface-strong));
-}
-
-.smartmaps-admin-metric-slate .smartmaps-admin-metric-value {
-  background: var(--surface-muted);
-  color: var(--foreground);
-}
-
-.smartmaps-admin-metric-green {
-  background: color-mix(in srgb, var(--surface-green) 76%, var(--surface-strong));
-}
-
-.smartmaps-admin-metric-green .smartmaps-admin-metric-value {
-  background: var(--surface-green);
-  color: var(--ink-green);
-}
-
-.smartmaps-admin-metric-blue {
-  background: color-mix(in srgb, var(--surface-blue) 76%, var(--surface-strong));
-}
-
-.smartmaps-admin-metric-blue .smartmaps-admin-metric-value {
-  background: var(--surface-blue);
-  color: var(--ink-blue);
-}
-
-.smartmaps-admin-metric-amber {
-  background: color-mix(in srgb, var(--surface-amber) 76%, var(--surface-strong));
-}
-
-.smartmaps-admin-metric-amber .smartmaps-admin-metric-value {
-  background: var(--surface-amber);
-  color: var(--ink-amber);
-}
-
-.smartmaps-admin-tab-counter {
-  display: inline-flex;
-  min-width: 20px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  padding: 2px 6px;
-  background: var(--surface-green);
-  color: var(--ink-green);
-  font-size: 11px;
-  font-weight: 700;
 }
 
 .smartmaps-admin-tabs .ant-tabs-nav {
@@ -1698,31 +1600,6 @@ html.theme-dark .smartmaps-admin-panel.ant-card {
 html.theme-dark .smartmaps-admin-summary-card {
   border-color: var(--border);
   background: var(--surface-muted);
-}
-
-html.theme-dark .smartmaps-admin-metric-slate .smartmaps-admin-metric-value {
-  background: var(--surface-muted);
-  color: var(--foreground);
-}
-
-html.theme-dark .smartmaps-admin-metric-green .smartmaps-admin-metric-value {
-  background: var(--surface-green);
-  color: var(--ink-green);
-}
-
-html.theme-dark .smartmaps-admin-metric-blue .smartmaps-admin-metric-value {
-  background: var(--surface-blue);
-  color: var(--ink-blue);
-}
-
-html.theme-dark .smartmaps-admin-metric-amber .smartmaps-admin-metric-value {
-  background: var(--surface-amber);
-  color: var(--ink-amber);
-}
-
-html.theme-dark .smartmaps-admin-tab-counter {
-  background: var(--surface-green);
-  color: var(--ink-green);
 }
 
 html.theme-dark .smartmaps-admin-tabs .ant-tabs-tab-active {

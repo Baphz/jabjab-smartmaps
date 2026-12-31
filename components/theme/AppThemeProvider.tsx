@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { App as AntdApp, ConfigProvider } from "antd";
+import { usePathname } from "next/navigation";
 import { getAntdThemeConfig, type AppThemeMode } from "@/lib/theme-config";
 
 const STORAGE_KEY = "smartmaps-theme-mode";
@@ -23,20 +24,16 @@ type AppThemeContextValue = {
 
 const AppThemeContext = createContext<AppThemeContextValue | null>(null);
 
-function getPreferredThemeMode(): AppThemeMode {
+function getPreferredThemeMode(isHome: boolean): AppThemeMode {
   const stored = window.localStorage.getItem(STORAGE_KEY);
 
   if (stored === "light" || stored === "dark") {
     return stored;
   }
 
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
+  return isHome || window.matchMedia("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light";
-}
-
-function getServerThemeMode(): AppThemeMode {
-  return "light";
 }
 
 function subscribeThemeChange(callback: () => void) {
@@ -65,9 +62,12 @@ function subscribeThemeChange(callback: () => void) {
 }
 
 export function AppThemeProvider({ children }: { children: ReactNode }) {
+  const isHome = usePathname() === "/";
+  const getThemeSnapshot = useCallback(() => getPreferredThemeMode(isHome), [isHome]);
+  const getServerThemeMode = useCallback((): AppThemeMode => isHome ? "dark" : "light", [isHome]);
   const mode = useSyncExternalStore(
     subscribeThemeChange,
-    getPreferredThemeMode,
+    getThemeSnapshot,
     getServerThemeMode
   );
 

@@ -72,7 +72,7 @@ function ArticleCover({
         src={resolved}
         alt={title}
         fill
-        sizes={compact ? "(min-width: 1536px) 230px, (min-width: 1280px) 30vw, 100vw" : "(min-width: 1280px) 240px, 100vw"}
+        sizes={compact ? "88px" : "(min-width: 1280px) 240px, 100vw"}
         className="object-cover"
         unoptimized
       />
@@ -117,7 +117,7 @@ export default function RecentArticlesSection({
         </div>
 
         <Button href="/artikel" className={actionButtonClass}>
-          {siteContent.publicHome.sections.articlesActionLabel}
+          {compact ? "Semua artikel" : siteContent.publicHome.sections.articlesActionLabel}
           {compact ? <ArrowRightOutlined aria-hidden /> : null}
         </Button>
       </div>
@@ -131,21 +131,26 @@ export default function RecentArticlesSection({
         </div>
       ) : (
         <div className={gridClass}>
-          {articles.map((article) => (
+          {articles.map((article) => compact ? (
+            <Link key={article.id} href={`/artikel/${article.slug}`} className="home-article-card">
+              <ArticleCover title="" coverImageUrl={article.coverImageUrl} compact />
+              <div className="min-w-0">
+                <h3 className="home-article-title">{article.title}</h3>
+                <p className="home-article-date">{formatPublishedDate(article.publishedAt)}</p>
+              </div>
+            </Link>
+          ) : (
             <Link
               key={article.id}
               href={`/artikel/${article.slug}`}
-              className={compact
-                ? "home-article-card"
-                : "block rounded-[20px] border border-slate-200 bg-white p-3 transition hover:border-sky-200 hover:shadow-[0_18px_34px_rgba(15,23,42,0.08)]"}
+              className="block rounded-[20px] border border-slate-200 bg-white p-3 transition hover:border-sky-200 hover:shadow-[0_18px_34px_rgba(15,23,42,0.08)]"
             >
               <ArticleCover
                 title={article.title}
                 coverImageUrl={article.coverImageUrl}
-                compact={compact}
               />
 
-              <div className={compact ? "mt-2.5" : "mt-3"}>
+              <div className="mt-3">
                 <ArticleOriginMeta
                   isGlobal={article.isGlobal}
                   labName={article.labName}
@@ -158,15 +163,15 @@ export default function RecentArticlesSection({
                 />
               </div>
 
-              <div className={compact ? "home-article-date" : "mt-2 text-[11px] text-slate-500"}>
+              <div className="mt-2 text-[11px] text-slate-500">
                 {formatPublishedDate(article.publishedAt)}
               </div>
 
-              <h3 className={compact ? "home-article-title" : "smartmaps-title-card mt-1"}>
+              <h3 className="smartmaps-title-card mt-1">
                 {article.title}
               </h3>
 
-              {!compact && article.excerpt ? (
+              {article.excerpt ? (
                 <p
                   className="mt-1.5 text-[12px] leading-5 text-slate-600"
                   style={{

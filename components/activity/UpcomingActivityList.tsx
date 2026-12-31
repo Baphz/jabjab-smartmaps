@@ -18,7 +18,7 @@ const { Paragraph: TypographyParagraph, Text: TypographyText, Title: TypographyT
 
 type UpcomingActivityListProps = {
   items: ActivitySourceItem[];
-  title: string;
+  title?: string;
   description: string;
   todayKey: string;
   compact?: boolean;
@@ -116,31 +116,37 @@ export default function UpcomingActivityList({
 
   return (
     <Space orientation="vertical" size={compact ? 10 : 12} style={{ width: "100%" }}>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <TypographyTitle className="smartmaps-agenda-title" level={5} style={{ marginBottom: compact ? 1 : 2 }}>
-            {title}
-          </TypographyTitle>
-          {description ? (
-            <TypographyParagraph
-              style={{
-                marginBottom: 0,
-                color: "#64748b",
-                fontSize: compact ? 11.5 : 12,
-                lineHeight: compact ? 1.45 : 1.5,
-              }}
-            >
-              {description}
-            </TypographyParagraph>
+      {title || description || (actionHref && actionLabel) ? (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          {title || description ? (
+            <div>
+              {title ? (
+                <TypographyTitle className="smartmaps-agenda-title" level={5} style={{ marginBottom: compact ? 1 : 2 }}>
+                  {title}
+                </TypographyTitle>
+              ) : null}
+              {description ? (
+                <TypographyParagraph
+                  style={{
+                    marginBottom: 0,
+                    color: "#64748b",
+                    fontSize: compact ? 11.5 : 12,
+                    lineHeight: compact ? 1.45 : 1.5,
+                  }}
+                >
+                  {description}
+                </TypographyParagraph>
+              ) : null}
+            </div>
+          ) : null}
+
+          {actionHref && actionLabel ? (
+            <Button href={actionHref} size="small">
+              {actionLabel}
+            </Button>
           ) : null}
         </div>
-
-        {actionHref && actionLabel ? (
-          <Button href={actionHref} size="small">
-            {actionLabel}
-          </Button>
-        ) : null}
-      </div>
+      ) : null}
 
       {upcomingItems.length === 0 ? (
         <div
