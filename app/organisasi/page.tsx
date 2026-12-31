@@ -1,8 +1,8 @@
-import { ArrowLeftOutlined, CalendarOutlined, EnvironmentOutlined } from "@ant-design/icons";
+import { CalendarOutlined, EnvironmentOutlined } from "@ant-design/icons";
 import Image from "next/image";
-import Link from "next/link";
 import type { CSSProperties } from "react";
-import ThemeModeToggle from "@/components/theme/ThemeModeToggle";
+import PublicGlassShell from "@/components/public/PublicGlassShell";
+import { getCurrentClerkSession } from "@/lib/clerk-auth";
 import { getAppBranding } from "@/lib/app-branding";
 import { buildOrganizationTree, layoutOrganizationBranch, type OrganizationTreeNode } from "@/lib/organization";
 import { getPublishedOrganization } from "@/lib/organization-server";
@@ -58,7 +58,7 @@ function OrganizationBranch({
   return (
     <li className="organization-branch" role="listitem">
       {members ? (
-        <div className="organization-card organization-member-stack" style={position}>
+        <div className="liquid-glass organization-card organization-member-stack" style={position}>
           <h4>Anggota</h4>
           <ul>
             {members.map((member) => (
@@ -75,7 +75,7 @@ function OrganizationBranch({
       ) : hideRoot ? null : (
         <div
           id={entryId(node.id)}
-          className={`organization-card organization-card-${node.kind}`}
+          className={`liquid-glass organization-card organization-card-${node.kind}`}
           data-root={tier === 0 ? "" : undefined}
           style={position}
         >
@@ -221,32 +221,30 @@ function makeChart(node: OrganizationTreeNode) {
 }
 
 export default async function OrganizationPage() {
-  const [organization, branding] = await Promise.all([getPublishedOrganization(), getAppBranding()]);
+  const [organization, branding, session] = await Promise.all([
+    getPublishedOrganization(), getAppBranding(), getCurrentClerkSession(),
+  ]);
   const roots = buildOrganizationTree(organization?.nodes ?? []);
   const charts = roots.map(makeChart);
   const initialChart = charts.find((chart) => chart.id === "pengurus" || chart.label.toLowerCase() === "pengurus") ?? charts[0];
 
   return (
-    <main className="organization-page">
+    <PublicGlassShell branding={branding} canAccessDashboard={session.canAccessDashboard} className="organization-page">
       <div className="organization-shell">
-        <header className="organization-nav">
-          <Link href="/" className="organization-back"><ArrowLeftOutlined aria-hidden /> Kembali ke peta</Link>
-          <ThemeModeToggle />
-        </header>
-        <header className="organization-heading">
+        <header className="liquid-glass organization-heading">
           <p className="organization-region"><EnvironmentOutlined aria-hidden /> {branding.regionLabel}</p>
           <h1>{organization?.title ?? "Struktur Organisasi"}</h1>
           {organization?.period ? (
-            <p className="organization-period"><CalendarOutlined aria-hidden /> Periode {organization.period}</p>
+            <p className="liquid-glass organization-period"><CalendarOutlined aria-hidden /> Periode {organization.period}</p>
           ) : null}
         </header>
 
         {initialChart ? (
           <OrganizationChartViewport charts={charts} initialChartId={initialChart.id} />
         ) : (
-          <p className="organization-empty">Struktur organisasi belum diterbitkan.</p>
+          <p className="liquid-glass organization-empty">Struktur organisasi belum diterbitkan.</p>
         )}
       </div>
-    </main>
+    </PublicGlassShell>
   );
 }

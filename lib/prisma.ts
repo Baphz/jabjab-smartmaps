@@ -57,6 +57,7 @@ function isCompatiblePrismaClient(client: PrismaClient | undefined) {
     "lab",
     "labType",
     "labEvent",
+    "fridayKnowledgeSession",
     "masterHoliday",
     "article",
     "appSettings",

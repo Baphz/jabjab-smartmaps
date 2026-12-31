@@ -144,22 +144,22 @@ function ChartViewport({ chart }: { chart: Chart }) {
   return (
     <>
       <div className="organization-toolbar">
-        <div className="organization-toolbar-group" role="group" aria-label="Perbesaran bagan">
+        <div className="liquid-glass organization-toolbar-group" role="group" aria-label="Perbesaran bagan">
           <span>Zoom</span>
-          <button type="button" aria-label="Perkecil bagan" title="Perkecil bagan" disabled={zoom <= minimumZoom}
+          <button className="liquid-glass glass-button" type="button" aria-label="Perkecil bagan" title="Perkecil bagan" disabled={zoom <= minimumZoom}
             onClick={() => changeZoom(zoom - 10)}><MinusOutlined /></button>
-          <button type="button" className="organization-zoom-value" aria-label={`Zoom ${zoom} persen. Kembalikan ke 100 persen`}
+          <button type="button" className="liquid-glass glass-button organization-zoom-value" aria-label={`Zoom ${zoom} persen. Kembalikan ke 100 persen`}
             title="Kembalikan zoom ke 100%" onClick={() => changeZoom(100)}>{zoom}%</button>
-          <button type="button" aria-label="Perbesar bagan" title="Perbesar bagan" disabled={zoom >= maximumZoom}
+          <button className="liquid-glass glass-button" type="button" aria-label="Perbesar bagan" title="Perbesar bagan" disabled={zoom >= maximumZoom}
             onClick={() => changeZoom(zoom + 10)}><PlusOutlined /></button>
         </div>
-        <div className="organization-toolbar-group" role="group" aria-label="Geser posisi bagan">
+        <div className="liquid-glass organization-toolbar-group" role="group" aria-label="Geser posisi bagan">
           <span>Geser</span>
           {directions.map(({ label, x, y, Icon }) => {
             const unavailable = (x < 0 && scroll.x <= 1) || (x > 0 && scroll.x >= scroll.maxX - 1)
               || (y < 0 && scroll.y <= 1) || (y > 0 && scroll.y >= scroll.maxY - 1);
             return (
-              <button key={label} type="button" aria-label={label} title={label} disabled={unavailable}
+              <button className="liquid-glass glass-button" key={label} type="button" aria-label={label} title={label} disabled={unavailable}
                 onClick={() => {
                   const viewport = viewportRef.current;
                   if (viewport) viewport.scrollBy(x * viewport.clientWidth * 0.62, y * viewport.clientHeight * 0.62);
@@ -167,7 +167,7 @@ function ChartViewport({ chart }: { chart: Chart }) {
             );
           })}
         </div>
-        <button className="organization-overview" type="button" aria-label="Kembali ke awal bagan"
+        <button className="liquid-glass glass-button organization-overview" type="button" aria-label="Kembali ke awal bagan"
           title="Kembali ke awal bagan" onClick={() => goTo(chart.overviewId, true)}>
           <AimOutlined aria-hidden /> <span>Kembali ke awal</span>
         </button>
@@ -177,7 +177,7 @@ function ChartViewport({ chart }: { chart: Chart }) {
         <nav className="organization-jumps" aria-label="Lompat ke jajaran pengurus">
           <span>Lompat ke</span>
           {chart.targets.map((target) => (
-            <button key={target.id} type="button" onClick={() => goTo(target.id)}>{target.label}</button>
+            <button className="liquid-glass glass-button" key={target.id} type="button" onClick={() => goTo(target.id)}>{target.label}</button>
           ))}
         </nav>
       ) : null}
@@ -215,13 +215,13 @@ export default function OrganizationChartViewport({ charts, initialChartId }: { 
   const chart = charts.find((item) => item.id === selected) ?? charts[0];
 
   return (
-    <section className="organization-chart" aria-label="Penampil struktur organisasi">
+    <section className="liquid-glass organization-chart" aria-label="Penampil struktur organisasi">
       <div className="organization-chart-header">
         <h2>Bagan organisasi</h2>
         {charts.length > 1 ? (
-          <nav className="organization-chart-tabs" aria-label="Pilih bagian organisasi">
+          <nav className="liquid-glass organization-chart-tabs" aria-label="Pilih bagian organisasi">
             {charts.map((item) => (
-              <button key={item.id} type="button" aria-pressed={chart.id === item.id}
+              <button className="glass-button" key={item.id} type="button" aria-pressed={chart.id === item.id}
                 aria-controls="organization-chart-viewport" onClick={() => setSelected(item.id)}>{item.label}</button>
             ))}
           </nav>

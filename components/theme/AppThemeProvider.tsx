@@ -24,14 +24,14 @@ type AppThemeContextValue = {
 
 const AppThemeContext = createContext<AppThemeContextValue | null>(null);
 
-function getPreferredThemeMode(isHome: boolean): AppThemeMode {
+function getPreferredThemeMode(isGlassPage: boolean): AppThemeMode {
   const stored = window.localStorage.getItem(STORAGE_KEY);
 
   if (stored === "light" || stored === "dark") {
     return stored;
   }
 
-  return isHome || window.matchMedia("(prefers-color-scheme: dark)").matches
+  return isGlassPage || window.matchMedia("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light";
 }
@@ -62,9 +62,10 @@ function subscribeThemeChange(callback: () => void) {
 }
 
 export function AppThemeProvider({ children }: { children: ReactNode }) {
-  const isHome = usePathname() === "/";
-  const getThemeSnapshot = useCallback(() => getPreferredThemeMode(isHome), [isHome]);
-  const getServerThemeMode = useCallback((): AppThemeMode => isHome ? "dark" : "light", [isHome]);
+  const pathname = usePathname();
+  const isGlassPage = pathname === "/" || pathname === "/organisasi" || pathname === "/admin" || pathname.startsWith("/admin/");
+  const getThemeSnapshot = useCallback(() => getPreferredThemeMode(isGlassPage), [isGlassPage]);
+  const getServerThemeMode = useCallback((): AppThemeMode => isGlassPage ? "dark" : "light", [isGlassPage]);
   const mode = useSyncExternalStore(
     subscribeThemeChange,
     getThemeSnapshot,

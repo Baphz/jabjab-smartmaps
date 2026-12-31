@@ -18,6 +18,7 @@ import {
   buildLabSearchText,
   normalizeSearchValue,
 } from "@/lib/lab-address";
+import { FRIDAY_SCHEDULE_TITLE } from "@/lib/friday-schedule";
 import { siteContent } from "@/lib/site-content";
 
 function MapPill({
@@ -255,7 +256,7 @@ export default function HomeMapAgendaLayout({
 
   return (
     <div className="home-content">
-      <section id="peta" className="home-panel home-map" aria-labelledby="home-map-title" ref={mapSectionRef}>
+      <section id="peta" className="liquid-glass home-panel home-map" aria-labelledby="home-map-title" ref={mapSectionRef}>
         <div className="home-map-toolbar">
           <div className="home-map-toolbar-main">
             <div className="home-section-heading">
@@ -272,6 +273,7 @@ export default function HomeMapAgendaLayout({
 
             <div className="home-search">
               <Input
+                className="liquid-glass"
                 aria-label={publicHomeContent.map.searchPlaceholder}
                 allowClear
                 size="middle"
@@ -291,7 +293,7 @@ export default function HomeMapAgendaLayout({
                   icon={<ReloadOutlined />}
                   aria-label={publicHomeContent.map.resetLabel}
                   onClick={handleResetMapView}
-                  className="home-reset-button"
+                  className="liquid-glass glass-button home-reset-button"
                 >
                   <span className="home-reset-label">{publicHomeContent.map.resetLabel}</span>
                 </Button>
@@ -356,13 +358,14 @@ export default function HomeMapAgendaLayout({
       </section>
 
       <aside className="home-sidebar" aria-label="Jadwal dan artikel">
-        <section id="kalender" className="home-panel home-schedule" aria-labelledby="home-schedule-title">
+        <section id="kalender" className="liquid-glass home-panel home-schedule" aria-labelledby="home-schedule-title">
           <div className="home-schedule-header">
             <div className="home-section-heading">
               <span className="home-section-icon" aria-hidden><CalendarOutlined /></span>
               <h2 id="home-schedule-title" className="home-section-title">Jadwal</h2>
             </div>
             <Segmented<"agenda" | "calendar">
+              className="liquid-glass"
               aria-label="Tampilan jadwal"
               options={[{ label: "Agenda", value: "agenda" }, { label: "Kalender", value: "calendar" }]}
               value={scheduleView}
@@ -414,6 +417,9 @@ export default function HomeMapAgendaLayout({
               viewMapLabel={publicHomeContent.calendar.viewMapLabel}
             />
           </div>
+          <a href="#jumat-berbagi-ilmu" className="liquid-glass glass-button home-friday-link">
+            {FRIDAY_SCHEDULE_TITLE} <CalendarOutlined aria-hidden />
+          </a>
         </section>
         {articlesSlot}
       </aside>

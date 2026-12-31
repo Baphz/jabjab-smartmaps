@@ -1,35 +1,26 @@
 import "./home.css";
 import RecentArticlesSection from "@/components/article/RecentArticlesSection";
-import HomeNavbar from "@/components/home/HomeNavbar";
+import PublicGlassShell from "@/components/public/PublicGlassShell";
+import FridaySchedule from "@/components/home/FridaySchedule";
+import { getPublishedFridaySchedule } from "@/lib/friday-schedule-server";
 import HomeMapAgendaLayout from "@/components/home/HomeMapAgendaLayout";
 import { formatDateKey, getCurrentIndonesiaYear } from "@/lib/activity-calendar";
 import { getPublicHomeData } from "@/lib/public-home";
 import { getAppBranding } from "@/lib/app-branding";
 import { getCurrentClerkSession } from "@/lib/clerk-auth";
-import { siteContent } from "@/lib/site-content";
 
 export default async function HomePage() {
   const year = getCurrentIndonesiaYear();
-  const [branding, session, { labs, items, recentArticles }] = await Promise.all([
+  const todayKey = formatDateKey(new Date());
+  const [branding, session, { labs, items, recentArticles }, fridaySchedule] = await Promise.all([
     getAppBranding(),
     getCurrentClerkSession(),
     getPublicHomeData(year),
+    getPublishedFridaySchedule(todayKey),
   ]);
-  const todayKey = formatDateKey(new Date());
-  const publicHomeContent = siteContent.publicHome;
 
   return (
-    <main id="beranda" className="smartmaps-home min-h-screen">
-      <HomeNavbar
-        appName={branding.appName}
-        shortName={branding.shortName}
-        logoUrl={branding.logoUrl}
-        logoAlt={branding.logoAlt}
-        portalHref={session.canAccessDashboard ? "/admin" : "/login"}
-        portalLabel={session.canAccessDashboard
-          ? publicHomeContent.toolbar.dashboardLabel
-          : publicHomeContent.toolbar.loginLabel}
-      />
+    <PublicGlassShell branding={branding} canAccessDashboard={session.canAccessDashboard} className="smartmaps-home">
       <div className="home-shell">
         <HomeMapAgendaLayout
           labs={labs}
@@ -60,11 +51,13 @@ export default async function HomePage() {
           }
         />
 
-        <footer className="home-footer">
+        <FridaySchedule items={fridaySchedule} todayKey={todayKey} />
+
+        <footer className="liquid-glass home-footer">
           <span>© {year} {branding.organizationName}.</span>
           <span>{branding.footerTagline}</span>
         </footer>
       </div>
-    </main>
+    </PublicGlassShell>
   );
 }

@@ -1,0 +1,306 @@
+/* Shared material for the map and organization views. */
+:is(.public-glass-page, body:has(.admin-workspace)) {
+  --background: #050507;
+  --foreground: #fafafa;
+  --text-muted: rgb(244 247 255 / 71%);
+  --text-soft: #b9bfd6;
+  --surface: #12141e;
+  --surface-strong: #171a27;
+  --surface-muted: #202334;
+  --surface-blue: #222f51;
+  --surface-green: #1e3935;
+  --surface-amber: #3d3026;
+  --surface-rose: #422a37;
+  --border: rgb(255 255 255 / 20%);
+  --border-strong: rgb(221 226 255 / 30%);
+  --border-blue: #536588;
+  --border-green: #4d7e70;
+  --border-amber: #957350;
+  --border-rose: #955f75;
+  --ink-blue: #c3d6ff;
+  --ink-green: #ade7d8;
+  --ink-amber: #f7d9ad;
+  --ink-rose: #ffc5d9;
+  --focus-ring: #adbfff;
+  --glass-accent: #d0d7ff;
+  --glass-fill: rgb(255 255 255 / 8%);
+  --glass-hover: rgb(255 255 255 / 15%);
+  --glass-focus-fill: rgb(142 159 255 / 18%);
+  --glass-nav-tint: rgb(9 11 22 / 61%);
+  --glass-nav-compact: rgb(9 11 22 / 78%);
+  --glass-rim: rgb(255 255 255 / 15%);
+  --glass-rim-strong: rgb(244 247 255 / 35%);
+  --glass-shadow: inset 1px 0 1px rgb(255 255 255 / 13%),
+    inset 0 1px 1px rgb(255 255 255 / 45%),
+    inset 0 -1px 1px rgb(255 255 255 / 8%),
+    0 12px 40px rgb(0 0 0 / 45%);
+  --glass-aurora-indigo: rgb(90 79 255 / 35%);
+  --glass-aurora-cyan: rgb(26 185 224 / 25%);
+  --glass-aurora-magenta: rgb(208 65 221 / 28%);
+  --glass-top: max(0.75rem, env(safe-area-inset-top));
+  --glass-clearance: calc(var(--glass-top) + 4.25rem);
+  --glass-gutter: clamp(0.65rem, 1.8vw, 1.65rem);
+  --glass-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --accent: var(--glass-accent);
+  --action-bg: linear-gradient(135deg, var(--glass-rim-strong), transparent 70%), var(--glass-focus-fill);
+  --action-hover: linear-gradient(135deg, var(--glass-rim-strong), transparent 70%), var(--glass-hover);
+  --action-border: var(--border-strong);
+  --action-text: var(--foreground);
+}
+
+.public-glass-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  padding: var(--glass-clearance) var(--glass-gutter) 1.25rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+html.theme-light :is(.public-glass-page, body:has(.admin-workspace)) {
+  --background: #edf0fd;
+  --foreground: #242942;
+  --text-muted: #515773;
+  --text-soft: #464d6a;
+  --surface: #f5f6ff;
+  --surface-strong: #fbfbff;
+  --surface-muted: #e8edfc;
+  --surface-blue: #dae4ff;
+  --surface-green: #dbf2e8;
+  --surface-amber: #f7ead5;
+  --surface-rose: #fae4ee;
+  --border: rgb(82 97 147 / 24%);
+  --border-strong: rgb(82 97 147 / 36%);
+  --border-blue: #aebfe7;
+  --border-green: #a9d3c0;
+  --border-amber: #dec196;
+  --border-rose: #e0aec3;
+  --ink-blue: #345184;
+  --ink-green: #20634e;
+  --ink-amber: #694a23;
+  --ink-rose: #7a3454;
+  --focus-ring: #5361bb;
+  --glass-accent: #3e4897;
+  --glass-fill: rgb(255 255 255 / 48%);
+  --glass-hover: rgb(255 255 255 / 74%);
+  --glass-focus-fill: rgb(103 120 224 / 17%);
+  --glass-nav-tint: rgb(236 239 253 / 58%);
+  --glass-nav-compact: rgb(241 243 255 / 80%);
+  --glass-rim: rgb(255 255 255 / 49%);
+  --glass-rim-strong: rgb(255 255 255 / 83%);
+  --glass-shadow: inset 1px 0 1px rgb(255 255 255 / 60%),
+    inset 0 1px 1px rgb(255 255 255 / 90%),
+    inset 0 -1px 1px rgb(255 255 255 / 32%),
+    0 12px 36px rgb(45 57 113 / 16%);
+  --glass-aurora-indigo: rgb(113 106 246 / 31%);
+  --glass-aurora-cyan: rgb(68 210 242 / 26%);
+  --glass-aurora-magenta: rgb(220 112 221 / 29%);
+}
+
+.public-glass-aurora {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.public-glass-aurora::before,
+.public-glass-aurora::after {
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(ellipse 34% 33% at 28% 33%, var(--glass-aurora-indigo), transparent 74%),
+    radial-gradient(ellipse 29% 34% at 74% 41%, var(--glass-aurora-cyan), transparent 75%);
+  animation: glass-aurora-drift 23s ease-in-out infinite alternate;
+  content: "";
+}
+
+.public-glass-aurora::after {
+  background: radial-gradient(ellipse 43% 34% at 66% 71%, var(--glass-aurora-magenta), transparent 70%);
+  animation-duration: 29s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes glass-aurora-drift {
+  from { transform: translate3d(-3%, -2%, 0) scale(0.98); opacity: 0.78; }
+  to { transform: translate3d(5%, 4%, 0) scale(1.09); opacity: 1; }
+}
+
+.public-glass-page :is(.liquid-glass, .smartmaps-agenda-item, .smartmaps-empty-panel) {
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(135deg, var(--glass-rim), transparent 46%) 0 0 / 100% 100%,
+    var(--glass-fill);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.public-glass-page .glass-button {
+  --glass-rim: var(--glass-rim-strong);
+  border-radius: 999px;
+  background-size: 145% 145%, auto;
+  color: var(--foreground);
+  transition: transform 240ms var(--glass-spring), background-position 220ms ease, border-color 220ms ease;
+}
+
+.public-glass-page .glass-button:is(:hover, :focus-visible):not(:disabled) {
+  --glass-fill: var(--glass-hover);
+  background-position: 85% 35%, 0 0;
+  border-color: var(--border-strong);
+}
+
+.public-glass-page .glass-button:active:not(:disabled) {
+  transform: scale(0.94);
+  background-position: 100% 65%, 0 0;
+}
+
+.public-glass-page :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.public-glass-navbar {
+  --nav-tint: var(--glass-nav-tint);
+  top: var(--glass-top);
+  max-width: calc(100% - 2 * var(--glass-gutter));
+}
+
+.public-glass-page .public-glass-nav-inner {
+  gap: clamp(0.45rem, 1.7vw, 1.4rem);
+  min-height: 57px;
+  padding: 0.4rem 0.6rem;
+  background:
+    linear-gradient(135deg, var(--glass-rim-strong), transparent 41%),
+    linear-gradient(var(--glass-fill), var(--glass-fill)),
+    var(--nav-tint);
+  transition: gap 260ms var(--glass-spring), padding 260ms var(--glass-spring), min-height 260ms var(--glass-spring), border-color 220ms ease;
+}
+
+.public-glass-navbar[data-compact="true"] {
+  --nav-tint: var(--glass-nav-compact);
+}
+
+.public-glass-navbar[data-compact="true"] .public-glass-nav-inner {
+  min-height: 49px;
+  gap: clamp(0.32rem, 1.2vw, 1rem);
+  padding-block: 0.24rem;
+  border-color: var(--glass-rim-strong);
+}
+
+.public-glass-navbar a {
+  color: var(--foreground);
+}
+
+.public-glass-brand {
+  max-width: min(13rem, 48vw);
+}
+
+.public-glass-brand .home-logo {
+  position: relative;
+  flex: 0 0 36px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: #fff;
+  transition: flex-basis 260ms var(--glass-spring);
+}
+
+.public-glass-navbar[data-compact="true"] .home-logo {
+  flex-basis: 30px;
+}
+
+.public-glass-page .home-logo[data-logo-loaded="false"] {
+  background: #fff url("/favicon.ico") center / contain no-repeat;
+}
+
+.public-glass-navbar .public-glass-indicator {
+  --glass-fill: var(--glass-focus-fill);
+  left: 0;
+  width: var(--pill-width, 0);
+  transform: translateX(var(--pill-x, 0));
+  transition: width 360ms var(--glass-spring), transform 360ms var(--glass-spring);
+}
+
+.public-glass-tabs:not([data-pill-ready]) .public-glass-indicator {
+  visibility: hidden;
+}
+
+.public-glass-tabs:not([data-pill-ready]) .public-glass-tab[aria-current] {
+  background: var(--glass-focus-fill);
+}
+
+.public-glass-tab {
+  display: grid;
+  min-height: 38px;
+  place-items: center;
+  padding: 0.28rem clamp(0.36rem, 1.05vw, 0.8rem);
+  font-size: clamp(0.74rem, 1.4vw, 0.875rem);
+  line-height: 1.15;
+  text-align: center;
+}
+
+.public-glass-nav-divider {
+  z-index: 1;
+  padding-inline: 0.16rem;
+  color: var(--text-muted);
+}
+
+.public-glass-tab[aria-current],
+.public-glass-tab:is(:hover, :focus-visible) {
+  color: var(--glass-accent);
+}
+
+.public-glass-page .public-glass-navbar .public-glass-theme.ant-btn {
+  width: 36px;
+  min-width: 0;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--glass-rim-strong), transparent 60%), var(--glass-fill) !important;
+  color: var(--foreground) !important;
+}
+
+.public-glass-portal {
+  padding: 0.48rem clamp(0.45rem, 1vw, 0.8rem);
+  font-size: clamp(0.7rem, 1.32vw, 0.85rem);
+}
+
+@media (max-width: 30rem) {
+  .public-glass-navbar .public-glass-nav-inner {
+    gap: 0.22rem;
+    padding-inline: 0.36rem;
+  }
+
+  .public-glass-nav-actions {
+    gap: 0.25rem;
+  }
+
+  .public-glass-brand .home-logo {
+    flex-basis: 31px;
+  }
+
+  .public-glass-page .public-glass-navbar .public-glass-theme.ant-btn {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (max-width: 23rem) {
+  .public-glass-tab[data-glass-tab="organisasi"] {
+    max-width: 6.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-glass-aurora::before,
+  .public-glass-aurora::after {
+    animation: none;
+  }
+
+  .public-glass-page :is(.glass-button, .public-glass-nav-inner, .public-glass-indicator, .home-logo) {
+    transition: none;
+  }
+}

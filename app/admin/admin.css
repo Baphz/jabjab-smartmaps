@@ -1,15 +1,14 @@
-.admin-workspace {
+.public-glass-page.admin-workspace {
   --admin-sidebar-width: 15.25rem;
-  --admin-sidebar-bg: #101a22;
-  --admin-sidebar-line: #293641;
-  --admin-sidebar-text: #e4ecf1;
-  --admin-sidebar-muted: #a3b4c0;
-  --admin-sidebar-active: #203d3a;
-  --admin-sidebar-accent: #a8ead0;
+  --admin-sidebar-line: var(--border);
+  --admin-sidebar-text: var(--foreground);
+  --admin-sidebar-muted: var(--text-muted);
+  --admin-sidebar-active: var(--glass-focus-fill);
+  --admin-sidebar-accent: var(--glass-accent);
   display: grid;
   min-height: 100svh;
   grid-template-columns: minmax(0, 1fr);
-  background: var(--background);
+  padding: 0;
 }
 
 .admin-sidebar {
@@ -20,18 +19,17 @@
   display: flex;
   min-height: 100%;
   flex-direction: column;
-  background: var(--admin-sidebar-bg, #101a22);
-  color: var(--admin-sidebar-text, #e4ecf1);
+  color: var(--foreground);
   padding: 15px 12px max(15px, env(safe-area-inset-bottom));
 }
 
 .admin-drawer-header.ant-drawer-header {
-  border-color: #293641;
-  background: #101a22;
+  border-color: var(--border);
+  background: var(--glass-nav-tint);
 }
 
 .admin-drawer-header :is(.ant-drawer-title, .ant-drawer-close) {
-  color: #e4ecf1;
+  color: var(--foreground);
 }
 
 .admin-sidebar-brand {
@@ -39,8 +37,8 @@
   align-items: center;
   gap: 10px;
   padding: 9px 7px 19px;
-  border-bottom: 1px solid var(--admin-sidebar-line, #293641);
-  color: var(--admin-sidebar-text, #e4ecf1);
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
   text-decoration: none;
 }
 
@@ -69,7 +67,7 @@
   display: block;
   overflow: hidden;
   margin-top: 2px;
-  color: var(--admin-sidebar-muted, #a3b4c0);
+  color: var(--text-muted);
   font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -86,7 +84,7 @@
 
 .admin-menu-group > p {
   margin: 0 9px 5px;
-  color: var(--admin-sidebar-muted, #a3b4c0);
+  color: var(--text-muted);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -109,9 +107,9 @@
   gap: 10px;
   padding: 8px 9px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
-  color: var(--admin-sidebar-text, #e4ecf1);
+  color: var(--foreground);
   font-size: 0.82rem;
   font-weight: 600;
   text-align: left;
@@ -120,7 +118,7 @@
 }
 
 .admin-menu-link .anticon {
-  color: var(--admin-sidebar-muted, #a3b4c0);
+  color: var(--text-muted);
   font-size: 1rem;
 }
 
@@ -129,9 +127,10 @@
 }
 
 .admin-sidebar-inner .admin-menu-link[aria-current="page"] {
-  border-color: #376259;
-  background: var(--admin-sidebar-active, #203d3a);
-  color: var(--admin-sidebar-accent, #a8ead0);
+  border-color: var(--border-strong);
+  background: linear-gradient(135deg, var(--glass-rim-strong), transparent 55%), var(--glass-focus-fill);
+  box-shadow: inset 0 1px 1px var(--glass-rim-strong);
+  color: var(--glass-accent);
 }
 
 .admin-menu-link[aria-current="page"] .anticon {
@@ -139,14 +138,14 @@
 }
 
 .admin-sidebar-inner :is(a, button):focus-visible {
-  outline: 2px solid var(--admin-sidebar-accent, #a8ead0);
+  outline: 2px solid var(--glass-accent);
   outline-offset: 2px;
 }
 
 .admin-sidebar-footer {
   margin-top: auto;
   padding-top: 10px;
-  border-top: 1px solid var(--admin-sidebar-line, #293641);
+  border-top: 1px solid var(--border);
 }
 
 .admin-sidebar-role {
@@ -163,7 +162,7 @@
   aspect-ratio: 1;
   border-radius: 8px;
   background: rgb(255 255 255 / 8%);
-  color: var(--admin-sidebar-accent, #a8ead0);
+  color: var(--glass-accent);
 }
 
 .admin-workspace-main {
@@ -175,7 +174,7 @@
   z-index: 10;
   top: 0;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface-strong) 93%, transparent);
+  --glass-fill: var(--glass-nav-compact);
   backdrop-filter: blur(12px);
 }
 
@@ -250,9 +249,7 @@
   gap: clamp(0.45rem, 0.8vw, 0.8rem);
   padding: clamp(0.6rem, 1.2vw, 1rem);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: var(--panel-shadow);
+  border-radius: 1.5rem;
 }
 
 .admin-summary-metric-icon {
@@ -294,8 +291,71 @@
   line-height: 1.15;
 }
 
+/* Keep dashboard controls and overlays on the public glass palette. */
+.admin-glass-drawer .ant-drawer-content {
+  background:
+    linear-gradient(135deg, var(--glass-rim-strong), transparent 45%),
+    var(--glass-nav-compact);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.admin-workspace .smartmaps-admin-panel.ant-card,
+body:has(.admin-workspace) .smartmaps-admin-modal :is(.ant-modal-content, .ant-modal-container) {
+  border: 1px solid var(--border) !important;
+  border-radius: 1.5rem;
+  background:
+    linear-gradient(135deg, var(--glass-rim), transparent 48%),
+    var(--glass-fill) !important;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+body:has(.admin-workspace) .smartmaps-admin-modal :is(.ant-modal-content, .ant-modal-container) {
+  --glass-fill: var(--glass-nav-compact);
+}
+
+.admin-workspace .ant-btn:not(.ant-btn-link, .ant-btn-dangerous) {
+  border-color: var(--border);
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--glass-rim-strong), transparent 70%), var(--glass-fill);
+  color: var(--foreground);
+  transition: transform 235ms var(--glass-spring), background 220ms ease;
+}
+
+.admin-workspace .ant-btn.ant-btn-primary:not(.ant-btn-dangerous) {
+  border-color: var(--border-strong);
+  background: linear-gradient(135deg, var(--glass-rim-strong), transparent 65%), var(--glass-focus-fill);
+  color: var(--glass-accent);
+}
+
+.admin-workspace .ant-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.admin-workspace .smartmaps-admin-table :is(.ant-table, .ant-table-tbody > tr > td) {
+  color: var(--foreground);
+}
+
+.admin-workspace .smartmaps-admin-table .ant-table-tbody > tr > td {
+  border-color: var(--border);
+}
+
+.admin-workspace .smartmaps-admin-table :is(.ant-table-cell-row-hover, .ant-table-tbody > tr:hover > td) {
+  background: var(--glass-hover) !important;
+}
+
+.admin-workspace .smartmaps-admin-table :is(a, .ant-btn-link):not(.ant-btn-dangerous) {
+  color: var(--glass-accent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-workspace .ant-btn {
+    transition: none;
+  }
+}
+
 @media (min-width: 60rem) {
-  .admin-workspace {
+  .public-glass-page.admin-workspace {
     grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr);
   }
 
@@ -306,7 +366,8 @@
     height: 100dvh;
     overflow-y: auto;
     align-self: start;
-    background: var(--admin-sidebar-bg);
+    border-block: 0;
+    border-inline-start: 0;
   }
 
   .admin-topbar .admin-mobile-nav-trigger.ant-btn {

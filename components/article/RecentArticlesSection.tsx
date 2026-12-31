@@ -88,7 +88,7 @@ export default function RecentArticlesSection({
   compact?: boolean;
 }) {
   const sectionClass = compact
-    ? "home-panel home-articles"
+    ? "liquid-glass home-panel home-articles"
     : "rounded-3xl border border-sky-200 bg-sky-50/82 px-4 py-4 shadow-[0_18px_40px_rgba(15,23,42,0.05)] lg:px-5";
   const headerTitleClass = compact
     ? "home-section-title"
@@ -96,7 +96,7 @@ export default function RecentArticlesSection({
   const headerWrapClass = compact
     ? "home-articles-heading"
     : "flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between";
-  const actionButtonClass = compact ? "home-articles-link" : "";
+  const actionButtonClass = compact ? "liquid-glass glass-button home-articles-link" : "";
   const emptyPanelClass = compact
     ? "smartmaps-empty-panel mt-3 rounded-3xl px-4 py-6"
     : "smartmaps-empty-panel mt-4 rounded-[20px] px-4 py-8";
@@ -132,7 +132,7 @@ export default function RecentArticlesSection({
       ) : (
         <div className={gridClass}>
           {articles.map((article) => compact ? (
-            <Link key={article.id} href={`/artikel/${article.slug}`} className="home-article-card">
+            <Link key={article.id} href={`/artikel/${article.slug}`} className="liquid-glass home-article-card">
               <ArticleCover title="" coverImageUrl={article.coverImageUrl} compact />
               <div className="min-w-0">
                 <h3 className="home-article-title">{article.title}</h3>

@@ -12,6 +12,7 @@ import {
   ScheduleOutlined,
   SettingOutlined,
   TeamOutlined,
+  VideoCameraOutlined,
 } from "@ant-design/icons";
 import { App, Button, Drawer } from "antd";
 import { useClerk } from "@clerk/nextjs";
@@ -19,6 +20,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import HomeBrandLogo from "@/components/home/HomeBrandLogo";
+import { FRIDAY_SCHEDULE_TITLE } from "@/lib/friday-schedule";
 import ThemeModeToggle from "@/components/theme/ThemeModeToggle";
 
 type WorkspaceProps = {
@@ -60,7 +62,10 @@ export default function AdminWorkspaceShell({
       items: [
         { title: "Agenda", href: "/admin/events", icon: ScheduleOutlined },
         { title: "Artikel", href: "/admin/articles", icon: FileTextOutlined },
-        ...(isAdmin ? [{ title: "Hari Libur", href: "/admin/holidays", icon: CalendarOutlined }] : []),
+        ...(isAdmin ? [
+          { title: "Hari Libur", href: "/admin/holidays", icon: CalendarOutlined },
+          { title: FRIDAY_SCHEDULE_TITLE, href: "/admin/jumat-berbagi-ilmu", icon: VideoCameraOutlined },
+        ] : []),
       ],
     },
     ...(isAdmin ? [{
@@ -142,14 +147,15 @@ export default function AdminWorkspaceShell({
   );
 
   return (
-    <div className="admin-workspace">
-      <aside className="admin-sidebar">{sidebar}</aside>
+    <div className="public-glass-page admin-workspace">
+      <div className="public-glass-aurora" aria-hidden />
+      <aside className="liquid-glass admin-sidebar">{sidebar}</aside>
       <div className="admin-workspace-main">
-        <header className="admin-topbar">
+        <header className="liquid-glass admin-topbar">
           <div className="admin-topbar-content">
             <div className="admin-topbar-heading">
               <Button
-                className="admin-mobile-nav-trigger"
+                className="liquid-glass glass-button admin-mobile-nav-trigger"
                 aria-label="Buka menu admin"
                 aria-expanded={menuOpen}
                 icon={<MenuOutlined aria-hidden />}
@@ -157,7 +163,7 @@ export default function AdminWorkspaceShell({
               />
               <h1>{currentPage?.title ?? "Dashboard"}</h1>
             </div>
-            <ThemeModeToggle shape="circle" size="middle" />
+            <ThemeModeToggle className="liquid-glass glass-button" shape="circle" size="middle" />
           </div>
         </header>
         <main className="admin-workspace-content">{children}</main>
@@ -170,6 +176,7 @@ export default function AdminWorkspaceShell({
         title="Menu admin"
         onClose={() => setMenuOpen(false)}
         destroyOnHidden
+        rootClassName="admin-glass-drawer"
         classNames={{ header: "admin-drawer-header" }}
         styles={{ body: { padding: 0 } }}
       >

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import AdminWorkspaceShell from "@/components/admin/AdminWorkspaceShell";
 import { getAppBranding } from "@/lib/app-branding";
 import { requireDashboardPageAccess } from "@/lib/clerk-auth";
+import "@/app/public-glass.css";
 import "./admin.css";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {

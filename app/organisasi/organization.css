@@ -1,37 +1,6 @@
-.organization-page {
-  min-height: 100vh;
-  padding: 0.875rem clamp(0.75rem, 3vw, 2.5rem) 2.5rem;
-  background: radial-gradient(ellipse at top, var(--surface-green), transparent 32rem), var(--background);
-}
-
 .organization-shell {
-  max-width: 78rem;
+  max-width: 82rem;
   margin-inline: auto;
-}
-
-.organization-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.organization-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-  border-radius: 0.65rem;
-  padding: 0.45rem 0.75rem;
-  color: var(--ink-green);
-  font-size: 0.875rem;
-  font-weight: 750;
-}
-
-.organization-back:hover {
-  background: var(--action-bg);
-  color: var(--action-text);
 }
 
 .organization-heading {
@@ -42,24 +11,13 @@
   justify-items: start;
   gap: 0.65rem;
   margin-bottom: 1.1rem;
-  border-radius: 1.35rem;
+  border-radius: 2rem;
   padding: clamp(1.25rem, 3vw, 2.4rem);
-  background: linear-gradient(115deg, #0e3b38 10%, #146452 88%);
-  box-shadow: var(--panel-shadow);
-}
-
-.organization-heading::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: repeating-radial-gradient(circle at 100% 115%, transparent 0 31px, rgb(181 244 219 / 15%) 32px 33px, transparent 34px 55px);
-  mask-image: linear-gradient(to right, transparent 35%, black 90%);
-  content: "";
 }
 
 .organization-heading h1 {
   margin: 0;
-  color: #fff;
+  color: var(--foreground);
   font-size: clamp(1.65rem, 4vw, 3.05rem);
   font-weight: 780;
   letter-spacing: -0.045em;
@@ -74,24 +32,19 @@
   align-items: center;
   gap: 0.4rem;
   margin: 0;
-  color: #d4f8e9;
+  color: var(--text-muted);
   font-size: 0.775rem;
   font-weight: 650;
 }
 
 .organization-period {
-  border: 1px solid rgb(203 249 231 / 35%);
   border-radius: 100px;
   padding: 0.35rem 0.65rem;
-  background: rgb(12 53 47 / 46%);
 }
 
 .organization-chart {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 1.35rem;
-  background: var(--surface-strong);
-  box-shadow: var(--panel-shadow);
+  border-radius: 2rem;
 }
 
 .organization-chart-header,
@@ -123,7 +76,7 @@
   flex-wrap: wrap;
   gap: 0.25rem;
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: 999px;
   padding: 0.2rem;
   background: var(--surface-muted);
 }
@@ -131,7 +84,7 @@
 .organization-chart button {
   min-height: 2.25rem;
   border: 1px solid transparent;
-  border-radius: 0.55rem;
+  border-radius: 999px;
   color: var(--foreground);
   font-size: 0.8rem;
   font-weight: 700;
@@ -139,12 +92,11 @@
 }
 
 .organization-chart button:not(:disabled):hover {
-  background: var(--surface-green);
-  color: var(--ink-green);
+  background: var(--glass-hover);
+  color: var(--glass-accent);
 }
 
 .organization-chart button:focus-visible,
-.organization-back:focus-visible,
 .organization-chart-viewport:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
@@ -156,10 +108,9 @@
 }
 
 .organization-chart-tabs button[aria-pressed="true"] {
-  border-color: var(--action-border);
-  background: var(--action-bg);
-  color: var(--action-text);
-  box-shadow: var(--panel-shadow);
+  border-color: var(--border-strong);
+  background: linear-gradient(135deg, var(--glass-rim-strong), transparent 60%), var(--glass-focus-fill);
+  color: var(--glass-accent);
 }
 
 .organization-toolbar {
@@ -171,7 +122,7 @@
   align-items: center;
   gap: 0.15rem;
   border: 1px solid var(--border);
-  border-radius: 0.7rem;
+  border-radius: 999px;
   padding: 0.15rem;
   background: var(--surface);
 }
@@ -186,7 +137,6 @@
 
 .organization-toolbar-group button {
   min-width: 2.25rem;
-  background: var(--surface-strong);
 }
 
 .organization-toolbar-group button:disabled {
@@ -205,7 +155,7 @@
   align-items: center;
   gap: 0.4rem;
   padding-inline: 0.6rem;
-  color: var(--ink-green);
+  color: var(--glass-accent);
 }
 
 .organization-jumps {
@@ -218,10 +168,8 @@
 }
 
 .organization-jumps button {
-  border-color: var(--border-blue);
   padding: 0.25rem 0.65rem;
-  background: var(--surface-blue);
-  color: var(--ink-blue);
+  color: var(--glass-accent);
 }
 
 .organization-help {
@@ -237,8 +185,8 @@
   overflow: auto;
   overscroll-behavior-x: contain;
   border-top: 1px solid var(--border);
-  border-radius: 0 0 1.35rem 1.35rem;
-  background: radial-gradient(circle, var(--border-strong) 1px, transparent 1.25px) 0 0 / 18px 18px, var(--surface-muted);
+  border-radius: 0 0 2rem 2rem;
+  background: radial-gradient(circle, var(--border-strong) 1px, transparent 1.2px) 0 0 / 19px 19px, var(--glass-fill);
   scrollbar-color: var(--focus-ring) var(--surface-muted);
   cursor: grab;
 }
@@ -261,7 +209,7 @@
 .organization-canvas {
   --organization-column: 5.05rem;
   --organization-connector-height: 2rem;
-  --organization-line: var(--focus-ring);
+  --organization-line: color-mix(in srgb, var(--focus-ring) 68%, transparent);
   box-sizing: border-box;
   width: max-content;
   min-width: 100%;
@@ -291,10 +239,8 @@
   min-width: 0;
   margin-inline: 0.3rem;
   border: 1px solid var(--border);
-  border-radius: 0.95rem;
+  border-radius: 1.2rem;
   padding: 0.75rem 0.55rem;
-  background: var(--surface-strong);
-  box-shadow: var(--panel-shadow);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -328,15 +274,14 @@
 }
 
 .organization-card-group {
-  border-color: var(--border-green);
-  background: var(--surface-green);
-  color: var(--ink-green);
+  --glass-fill: var(--glass-focus-fill);
+  color: var(--glass-accent);
 }
 
 .organization-card[data-root] {
-  border-color: var(--action-border);
-  background: var(--action-bg);
-  color: var(--action-text);
+  --glass-fill: var(--glass-focus-fill);
+  --glass-rim: var(--glass-rim-strong);
+  color: var(--glass-accent);
 }
 
 .organization-card :is(h3, h4) {
@@ -454,7 +399,7 @@
 }
 
 .organization-member-stack h4 {
-  color: var(--ink-green);
+  color: var(--glass-accent);
 }
 
 .organization-member-stack ul {
@@ -499,7 +444,7 @@
 }
 
 .organization-role {
-  color: var(--ink-green);
+  color: var(--glass-accent);
   font-weight: 800;
 }
 
@@ -515,7 +460,6 @@
   border: 1px dashed var(--border-strong);
   border-radius: 1rem;
   padding: clamp(1rem, 2.5vw, 1.5rem);
-  background: var(--surface-strong);
   color: var(--text-muted);
 }
 
@@ -550,8 +494,6 @@
   .organization-chart .organization-overview {
     justify-content: center;
     padding-inline: 0.25rem;
-    border-color: var(--border-green);
-    background: var(--surface-green);
   }
 
   .organization-overview span:not(.anticon) {

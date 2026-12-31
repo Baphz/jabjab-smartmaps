@@ -59,7 +59,7 @@ export default async function AdminDashboardPage() {
 
       <dl className="admin-summary-metrics">
         {metrics.map(({ label, value, icon: Icon, tone }) => (
-          <div key={label} className={`admin-summary-metric admin-summary-metric-${tone}`}>
+          <div key={label} className={`liquid-glass admin-summary-metric admin-summary-metric-${tone}`}>
             <span aria-hidden className="admin-summary-metric-icon"><Icon /></span>
             <div>
               <dt>{label}</dt>
