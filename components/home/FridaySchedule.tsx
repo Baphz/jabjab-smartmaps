@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowLeftOutlined, ArrowRightOutlined, CalendarOutlined, FileTextOutlined, VideoCameraOutlined } from "@ant-design/icons";
-import { useState } from "react";
+import { ArrowLeftOutlined, ArrowRightOutlined, CalendarOutlined, CloseOutlined, FileTextOutlined, VideoCameraOutlined } from "@ant-design/icons";
+import { useEffect, useRef, useState } from "react";
 import { FRIDAY_SCHEDULE_TITLE, type PublicFridayScheduleItem } from "@/lib/friday-schedule";
 
 const shortMonth = new Intl.DateTimeFormat("id-ID", { month: "short", timeZone: "Asia/Jakarta" });
@@ -10,8 +10,41 @@ const longDate = new Intl.DateTimeFormat("id-ID", {
 });
 const pageSize = 6;
 
+function MaterialPreview({ material, topic, onReadMore }: { material: string; topic: string; onReadMore: () => void }) {
+  const previewRef = useRef<HTMLParagraphElement>(null);
+  const [truncated, setTruncated] = useState(false);
+
+  useEffect(() => {
+    const preview = previewRef.current;
+    if (!preview) return;
+    const update = () => setTruncated(preview.scrollHeight > preview.clientHeight + 1);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(preview);
+    return () => observer.disconnect();
+  }, [material]);
+
+  return (
+    <>
+      <p ref={previewRef} className="friday-schedule-preview">{material}</p>
+      {truncated ? (
+        <button type="button" className="friday-schedule-read-more" aria-label={`Baca selengkapnya: ${topic}`}
+          aria-haspopup="dialog" onClick={onReadMore}>Baca selengkapnya</button>
+      ) : null}
+    </>
+  );
+}
+
 export default function FridaySchedule({ items, todayKey }: { items: PublicFridayScheduleItem[]; todayKey: string }) {
   const [page, setPage] = useState(0);
+  const [materialDetails, setMaterialDetails] = useState<{ topic: string; material: string } | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (materialDetails && dialog && !dialog.open) dialog.showModal();
+  }, [materialDetails]);
+
   const ordered = [
     ...items.filter((item) => item.date >= todayKey),
     ...items.filter((item) => item.date < todayKey).reverse(),
@@ -44,17 +77,23 @@ export default function FridaySchedule({ items, todayKey }: { items: PublicFrida
                 <div className="friday-schedule-card-body">
                   <span className="friday-schedule-status" data-today={item.date === todayKey}>{status}</span>
                   <h3>{item.topic}</h3>
-                  {item.material ? <p>{item.material}</p> : null}
-                  {link ? (
-                    <a className="liquid-glass glass-button friday-schedule-link" href={link.url} target="_blank" rel="noopener noreferrer">
-                      {link.kind === "zoom" ? <><VideoCameraOutlined aria-hidden /> Buka Zoom</> : <><FileTextOutlined aria-hidden /> Buka materi</>}
-                    </a>
+                  {item.material ? (
+                    <MaterialPreview material={item.material} topic={item.topic} onReadMore={() => {
+                      if (item.material) setMaterialDetails({ topic: item.topic, material: item.material });
+                    }} />
                   ) : null}
-                  {link?.kind === "zoom" && (link.meetingId || link.passcode) ? (
-                    <dl className="mt-2 space-y-1 text-sm">
-                      {link.meetingId ? <div><dt className="inline">Meeting ID </dt><dd className="inline break-words font-semibold">{link.meetingId}</dd></div> : null}
-                      {link.passcode ? <div><dt className="inline">Passcode </dt><dd className="inline break-words font-semibold">{link.passcode}</dd></div> : null}
-                    </dl>
+                  {link ? (
+                    <div className="friday-schedule-actions">
+                      {link.kind === "zoom" && (link.meetingId || link.passcode) ? (
+                        <dl className="friday-schedule-zoom-details">
+                          {link.meetingId ? <div><dt>Meeting ID</dt><dd>{link.meetingId}</dd></div> : null}
+                          {link.passcode ? <div><dt>Passcode</dt><dd>{link.passcode}</dd></div> : null}
+                        </dl>
+                      ) : null}
+                      <a className="liquid-glass glass-button friday-schedule-link" href={link.url} target="_blank" rel="noopener noreferrer">
+                        {link.kind === "zoom" ? <><VideoCameraOutlined aria-hidden /> Buka Zoom</> : <><FileTextOutlined aria-hidden /> Buka materi</>}
+                      </a>
+                    </div>
                   ) : null}
                 </div>
               </article>
@@ -72,6 +111,19 @@ export default function FridaySchedule({ items, todayKey }: { items: PublicFrida
             disabled={current + 1 >= totalPages} onClick={() => setPage(current + 1)}><ArrowRightOutlined aria-hidden /></button>
         </nav>
       ) : null}
+      <dialog ref={dialogRef} className="liquid-glass friday-schedule-dialog" aria-labelledby="friday-schedule-dialog-title"
+        onClose={() => setMaterialDetails(null)}>
+        {materialDetails ? (
+          <>
+            <div className="friday-schedule-dialog-heading">
+              <h3 id="friday-schedule-dialog-title">{materialDetails.topic}</h3>
+              <button type="button" className="liquid-glass glass-button" aria-label="Tutup ringkasan"
+                onClick={() => dialogRef.current?.close()}><CloseOutlined aria-hidden /></button>
+            </div>
+            <p>{materialDetails.material}</p>
+          </>
+        ) : null}
+      </dialog>
     </section>
   );
 }

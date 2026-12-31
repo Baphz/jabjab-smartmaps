@@ -524,6 +524,10 @@ html.theme-dark .home-map-viewport .leaflet-tile-pane {
 }
 
 .friday-schedule-card-body {
+  display: flex;
+  align-self: stretch;
+  align-items: flex-start;
+  flex-direction: column;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -546,7 +550,11 @@ html.theme-dark .home-map-viewport .leaflet-tile-pane {
   line-height: 1.3;
 }
 
-.friday-schedule-card p {
+.friday-schedule-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   margin: 0.45rem 0 0;
   color: var(--text-muted);
   font-size: 0.81rem;
@@ -554,15 +562,97 @@ html.theme-dark .home-map-viewport .leaflet-tile-pane {
   white-space: pre-line;
 }
 
+.friday-schedule-read-more {
+  margin-top: 0.32rem;
+  padding: 0.2rem 0;
+  color: var(--glass-accent);
+  font-size: 0.75rem;
+  font-weight: 750;
+  text-align: left;
+}
+
+.friday-schedule-read-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.friday-schedule-actions {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 0.85rem;
+}
+
+.friday-schedule-zoom-details {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.friday-schedule-zoom-details dt,
+.friday-schedule-zoom-details dd {
+  display: inline;
+}
+
+.friday-schedule-zoom-details dd {
+  margin-inline-start: 0.4rem;
+  color: var(--foreground);
+  font-weight: 700;
+}
+
 .friday-schedule-link {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin-top: 0.7rem;
   padding: 0.42rem 0.75rem;
   font-size: 0.75rem;
   font-weight: 750;
   text-decoration: none;
+}
+
+.public-glass-page .friday-schedule-dialog {
+  --glass-fill: var(--surface);
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 3rem);
+  margin: auto;
+  border-radius: 1.5rem;
+  padding: clamp(1rem, 4vw, 1.65rem);
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+}
+
+.friday-schedule-dialog::backdrop {
+  background: rgb(5 5 12 / 58%);
+}
+
+.friday-schedule-dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.friday-schedule-dialog-heading h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.friday-schedule-dialog-heading button {
+  display: grid;
+  flex: 0 0 2rem;
+  height: 2rem;
+  place-items: center;
+}
+
+.friday-schedule-dialog p {
+  margin: 0.8rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
 }
 
 .friday-schedule-pages {

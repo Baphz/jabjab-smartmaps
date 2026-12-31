@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import HomeBrandLogo from "@/components/home/HomeBrandLogo";
 import ThemeModeToggle from "@/components/theme/ThemeModeToggle";
 
@@ -22,22 +22,24 @@ type HomeNavbarProps = {
   portalLabel: string;
 };
 
-function NavbarLink({ href, ...props }: ComponentPropsWithoutRef<"a"> & { href: string }) {
-  return href.startsWith("#") ? <a href={href} {...props} /> : <Link href={href} {...props} />;
-}
-
 export default function HomeNavbar({
   appName, shortName, logoUrl, logoAlt, portalHref, portalLabel,
 }: HomeNavbarProps) {
   const isHome = usePathname() === "/";
+  const router = useRouter();
   const [compact, setCompact] = useState(false);
   const [previewTab, setPreviewTab] = useState<TabKey | null>(null);
+  const [destination, setDestination] = useState<TabKey | null>(null);
+  const [isNavigating, startNavigation] = useTransition();
   const tabsRef = useRef<HTMLDivElement>(null);
   const currentTab = isHome ? "beranda" : "organisasi";
-  const indicatorTab = previewTab ?? currentTab;
+  const indicatorTab = (isNavigating ? destination : previewTab) ?? currentTab;
 
   useEffect(() => {
-    const update = () => setCompact(window.scrollY > 48);
+    const update = () => {
+      const scrollTop = window.scrollY;
+      setCompact((wasCompact) => scrollTop > (wasCompact ? 36 : 56));
+    };
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
@@ -65,35 +67,39 @@ export default function HomeNavbar({
   return (
     <header className="public-glass-navbar fixed inset-x-0 z-50 mx-auto w-fit" data-compact={compact}>
       <nav aria-label="Navigasi publik" className="liquid-glass public-glass-nav-inner flex min-w-0 items-center justify-between rounded-full">
-        <NavbarLink href={isHome ? "#beranda" : "/"} className="public-glass-brand flex min-w-0 items-center gap-2 no-underline">
+        <Link href={isHome ? "#beranda" : "/"} className="public-glass-brand flex min-w-0 items-center gap-2 no-underline" onNavigate={() => setPreviewTab(null)}>
           <HomeBrandLogo src={logoUrl} alt={logoAlt} />
           <span className="hidden truncate text-sm font-bold sm:inline">
             <span className="lg:hidden">{shortName}</span>
             <span className="hidden lg:inline">{appName}</span>
           </span>
-        </NavbarLink>
+        </Link>
 
         <div
           ref={tabsRef}
           className="public-glass-tabs relative flex min-w-0 shrink-0 items-center"
           onPointerLeave={() => setPreviewTab(null)}
-          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPreviewTab(null); }}
         >
           <span className="liquid-glass public-glass-indicator pointer-events-none absolute inset-y-0 rounded-full" aria-hidden />
           {navigation.map(({ key, label, href }, index) => (
             <span className="contents" key={key}>
               {index ? <span className="public-glass-nav-divider" aria-hidden>|</span> : null}
-              <NavbarLink
+              <Link
                 href={isHome && key === "beranda" ? "#beranda" : href}
                 data-glass-tab={key}
                 aria-current={currentTab === key ? "page" : undefined}
                 className="public-glass-tab relative rounded-full font-semibold no-underline"
                 onPointerEnter={(event) => { if (event.pointerType !== "touch") setPreviewTab(key); }}
-                onFocus={() => setPreviewTab(key)}
-                onClick={() => setPreviewTab(null)}
+                onNavigate={(event) => {
+                  setPreviewTab(null);
+                  if (key === currentTab) return;
+                  event.preventDefault();
+                  setDestination(key);
+                  startNavigation(() => router.push(href));
+                }}
               >
                 {label}
-              </NavbarLink>
+              </Link>
             </span>
           ))}
         </div>

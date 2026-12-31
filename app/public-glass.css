@@ -123,8 +123,8 @@ html.theme-light :is(.public-glass-page, body:has(.admin-workspace)) {
 }
 
 @keyframes glass-aurora-drift {
-  from { transform: translate3d(-3%, -2%, 0) scale(0.98); opacity: 0.78; }
-  to { transform: translate3d(5%, 4%, 0) scale(1.09); opacity: 1; }
+  from { transform: translate3d(-3%, -2%, 0) scale(0.98); }
+  to { transform: translate3d(4%, 3%, 0) scale(1.06); }
 }
 
 .public-glass-page :is(.liquid-glass, .smartmaps-agenda-item, .smartmaps-empty-panel) {
@@ -215,11 +215,12 @@ html.theme-light :is(.public-glass-page, body:has(.admin-workspace)) {
   background: #fff url("/favicon.ico") center / contain no-repeat;
 }
 
-.public-glass-navbar .public-glass-indicator {
+.public-glass-page .public-glass-navbar .public-glass-indicator {
   --glass-fill: var(--glass-focus-fill);
   left: 0;
   width: var(--pill-width, 0);
   transform: translateX(var(--pill-x, 0));
+  backdrop-filter: none;
   transition: width 360ms var(--glass-spring), transform 360ms var(--glass-spring);
 }
 
@@ -300,7 +301,7 @@ html.theme-light :is(.public-glass-page, body:has(.admin-workspace)) {
     animation: none;
   }
 
-  .public-glass-page :is(.glass-button, .public-glass-nav-inner, .public-glass-indicator, .home-logo) {
+  .public-glass-page :is(.glass-button, .public-glass-nav-inner, .public-glass-navbar .public-glass-indicator, .home-logo) {
     transition: none;
   }
 }

@@ -1,8 +1,6 @@
 import { CalendarOutlined, EnvironmentOutlined } from "@ant-design/icons";
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import PublicGlassShell from "@/components/public/PublicGlassShell";
-import { getCurrentClerkSession } from "@/lib/clerk-auth";
 import { getAppBranding } from "@/lib/app-branding";
 import { buildOrganizationTree, layoutOrganizationBranch, type OrganizationTreeNode } from "@/lib/organization";
 import { getPublishedOrganization } from "@/lib/organization-server";
@@ -221,15 +219,15 @@ function makeChart(node: OrganizationTreeNode) {
 }
 
 export default async function OrganizationPage() {
-  const [organization, branding, session] = await Promise.all([
-    getPublishedOrganization(), getAppBranding(), getCurrentClerkSession(),
+  const [organization, branding] = await Promise.all([
+    getPublishedOrganization(), getAppBranding(),
   ]);
   const roots = buildOrganizationTree(organization?.nodes ?? []);
   const charts = roots.map(makeChart);
   const initialChart = charts.find((chart) => chart.id === "pengurus" || chart.label.toLowerCase() === "pengurus") ?? charts[0];
 
   return (
-    <PublicGlassShell branding={branding} canAccessDashboard={session.canAccessDashboard} className="organization-page">
+    <main className="organization-page">
       <div className="organization-shell">
         <header className="liquid-glass organization-heading">
           <p className="organization-region"><EnvironmentOutlined aria-hidden /> {branding.regionLabel}</p>
@@ -245,6 +243,6 @@ export default async function OrganizationPage() {
           <p className="liquid-glass organization-empty">Struktur organisasi belum diterbitkan.</p>
         )}
       </div>
-    </PublicGlassShell>
+    </main>
   );
 }

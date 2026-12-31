@@ -1,26 +1,23 @@
 import "./home.css";
 import RecentArticlesSection from "@/components/article/RecentArticlesSection";
-import PublicGlassShell from "@/components/public/PublicGlassShell";
 import FridaySchedule from "@/components/home/FridaySchedule";
 import { getPublishedFridaySchedule } from "@/lib/friday-schedule-server";
 import HomeMapAgendaLayout from "@/components/home/HomeMapAgendaLayout";
 import { formatDateKey, getCurrentIndonesiaYear } from "@/lib/activity-calendar";
 import { getPublicHomeData } from "@/lib/public-home";
 import { getAppBranding } from "@/lib/app-branding";
-import { getCurrentClerkSession } from "@/lib/clerk-auth";
 
 export default async function HomePage() {
   const year = getCurrentIndonesiaYear();
   const todayKey = formatDateKey(new Date());
-  const [branding, session, { labs, items, recentArticles }, fridaySchedule] = await Promise.all([
+  const [branding, { labs, items, recentArticles }, fridaySchedule] = await Promise.all([
     getAppBranding(),
-    getCurrentClerkSession(),
     getPublicHomeData(year),
     getPublishedFridaySchedule(todayKey),
   ]);
 
   return (
-    <PublicGlassShell branding={branding} canAccessDashboard={session.canAccessDashboard} className="smartmaps-home">
+    <main className="smartmaps-home">
       <div className="home-shell">
         <HomeMapAgendaLayout
           labs={labs}
@@ -58,6 +55,6 @@ export default async function HomePage() {
           <span>{branding.footerTagline}</span>
         </footer>
       </div>
-    </PublicGlassShell>
+    </main>
   );
 }
